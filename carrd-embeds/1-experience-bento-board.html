@@ -1,0 +1,73 @@
+<div class="exb" aria-label="Experience as a bento board"></div>
+<style>
+.exb{--ink:#474747;--fr:#DBDBDB;--hl:rgba(144,144,144,.25);--e:cubic-bezier(.2,.8,.3,1);--pad:.85em 1em .75em;font:300 1em/1.45 "Source Sans Pro",sans-serif;color:var(--ink);text-align:left;position:relative;container-type:inline-size}
+.exb *{box-sizing:border-box}
+@keyframes exb-in{from{opacity:0;transform:translateY(6px)}}
+.exb:not(.seen) .rv{animation:exb-in .35s var(--e) backwards;animation-delay:calc(var(--i,0)*40ms)}
+.exb .vh{position:absolute!important;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+.exb .bento{display:grid;gap:.5em;align-items:stretch}
+.exb .bento[data-n="3"]{--g:.5em;--u:calc((100cqw - 11*var(--g))/12);--sq3:calc(3*var(--u) + 2*var(--g));--row:calc(2*var(--u) + var(--g));
+grid-template-columns:repeat(12,minmax(0,1fr));
+grid-template-rows:minmax(min-content,var(--row)) minmax(min-content,var(--sq3)) minmax(min-content,var(--row)) minmax(min-content,var(--row)) auto;
+grid-template-areas:"v v v v v a a a a a a a" "v v v v v g g g g y y y" "b b b b b b b b h h h h" "s s s s s s s s h h h h" "c c c c c t t t t d d d"}
+.exb .bento[data-n="2"]{grid-template-columns:repeat(2,minmax(0,1fr))}
+.exb .c{display:flex;flex-direction:column;gap:.5em;min-width:0}
+.exb .c .t{flex:1 0 auto}
+.exb .c .t.old{flex-grow:0}
+.exb .t{position:relative;display:flex;flex-direction:column;min-width:0;padding:var(--pad);border:1px solid var(--fr);border-radius:4px;background:#fff;color:var(--ink);text-decoration:none;overflow:hidden;transition:border-color .15s}
+.exb .t.now{background:#F0F0F0;border-color:transparent}
+.exb .t:hover{border-color:#000}
+.exb .t:focus-visible{outline:2px solid #000;outline-offset:2px}
+.exb .t h4{margin:0;font:400 1.12em/1.2 "Source Sans Pro",sans-serif;color:inherit;text-wrap:balance}
+.exb .t p{margin:.55em 0 0;font-size:max(14px,.86em);line-height:1.45;max-width:34em;text-wrap:pretty}
+.exb .t .o,.exb .t .d{font-size:max(12px,.78em);line-height:1.3}
+.exb .t .o{margin-top:.35em}
+.exb .t.top{padding:1.05em 1em .75em}
+.exb .t.top h4{font-size:1.45em;line-height:1.15}
+.exb .t.top p{font-size:.98em;line-height:1.5;margin-top:.75em}
+.exb .t.top .o{font-size:.86em}
+.exb .t.old{padding:.65em 1em .6em}
+.exb .t.old h4{font-size:.95em}
+.exb .t.old .o{margin-top:.15em}
+.exb .t.old .d{padding-top:.2em}
+.exb .t .d{margin-top:auto;padding-top:.85em;font-variant-numeric:tabular-nums}
+.exb .bento[data-n="3"] .wide .d{position:absolute;right:1.28em;bottom:1.05em;padding:0}
+.exb .bento[data-n="3"] .wide p:last-of-type{margin-right:6em}
+.exb ::selection{background:var(--hl);color:#000}
+@media (prefers-reduced-motion:reduce){.exb *{animation:none!important;transition:none!important}}
+</style>
+<script>
+(function(){
+var R=[
+ ["p","Co-founder","Vigil","https://vigil-ai.co/","2025 – Now",1,["Turning commercial and industrial solar data into the covenant metrics and compliance certificates lenders need.", "Leading customer discovery with 20 energy and finance stakeholders.", "Backed by the Irving Institute's Energy Ventures Startup Accelerator."],[0,2],15],
+ ["l","Community Network Chair","Dartmouth CARE","https://gsc.dartmouth.edu/care","2025 – Now",1,["Building community across the graduate and professional schools.", "Year-round social and educational events with campus offices and local businesses, for up to 150 students each."],[3],15],
+ ["l","Executive Board Member","Dartmouth Graduate Student Council","https://gsc.dartmouth.edu/","2025 – Now",1,["Representing CARE to the administration.", "Roundtables with the Chief Health and Wellness Officer, and GSC meetings."],[4],15],
+ ["p","Software Engineer Intern","Buxton Consulting","https://buxtonconsulting.com/","Summer 2025",0,["Built an internal applicant tracking system and shipped demos for recruiters.", "Worked on an LLM resume parser and a scoring engine that ranks candidates against job requirements."],[0],3],
+ ["l","Varsity Men's Volleyball Captain","Duke Kunshan University, Athletics","https://athletics.dukekunshan.edu.cn/","2024 – 2025",0,"",[3],18],
+ ["l","Student Representative","Duke Kunshan University, Division of Natural and Applied Science","https://dnas.dukekunshan.edu.cn/","2023 – 2025",0,["Brought over 400 students' views to bi-monthly meetings with chairs and faculty.", "Selected on recommendations from instructors and advisors."],[4],30],
+ ["p","Research Assistant Intern","Huazhong University, School of Computer Science \x26 Technology","http://english.hust.edu.cn/","Summer 2023",0,["Edge computing research with Professor Yu Chen in Wuhan, China.", "Applied federated learning to robots alongside 5 Ph.D. candidates.", "Team placed 38th of 211 at the DJI RoboMaster University Championship."],[0,1],3],
+ ["p","Global Campaign \x26 Marketing Intern","Crowdera","https://www.gocrowdera.com/","2019 – 2020",0,"",[2],18],
+ ["p","Product \x26 User Testing Intern","TTYL","https://www.crunchbase.com/organization/ttyl-inc","2019 – 2020",0,"",[2],18],
+ ["l","Regional Manager","CodeDay Bay Area","https://www.codeday.org/","2018 – 2021",0,["Led 11 students and secured a Google partnership with over $5,000 in sponsorships and 20+ mentors.", "Grew attendance 80% to 90+ per event, with 3 straight national CodeCup wins."],[3],42]
+];
+function esc(s){return String(s).replace(/\x26/g,"\x26amp;").replace(/\x3c/g,"\x26lt;").replace(/"/g,"\x26quot;");}
+var GRID=[[0,"v"],[1,"a"],[2,"g"],[4,"y"],[3,"b"],[5,"s"],[6,"h"],[7,"c"],[8,"t"],[9,"d"]];
+var COLS={2:[[0,3,6,7],[1,2,4,5,8,9]],1:[[0,1,2,3,4,5,6,7,8,9]]};
+function yrs(s){return esc(s).replace(/\s*–\s*/g,"-");}
+function tile(r,i,area){
+ var old=+r[4].slice(-4)< 2022,d=old?"":(r[6]||[]).map(function(x){return '\x3cp>'+esc(x)+'\x3c/p>';}).join('');
+ return '\x3ca class="t rv'+(i?"":" top")+(r[5]?" now":"")+(old?" old":"")+("abs".indexOf(area)>-1?" wide":"")+'" style="--i:'+i+';grid-area:'+area+'" href="'+r[3]+'" target="_blank" rel="noopener">\x3ch4>'+esc(r[1])+'\x3c/h4>\x3cspan class="o">'+esc(r[2])+'\x3c/span>'+d+'\x3cspan class="d">'+yrs(r[4])+'\x3c/span>\x3cspan class="vh"> (opens in new tab)\x3c/span>\x3c/a>';
+}
+function build(root){
+ var w=window.innerWidth,n=w>=900?3:w>=620?2:1;
+ if(root._n===n)return;
+ if(root._n)root.classList.add("seen");
+ root._n=n;
+ root.innerHTML='\x3cdiv class="bento" data-n="'+n+'">'+(n===3?GRID.map(function(g){return tile(R[g[0]],g[0],g[1]);}):COLS[n].map(function(c){return '\x3cdiv class="c">'+c.map(function(i){return tile(R[i],i,"auto");}).join('')+'\x3c/div>';})).join('')+'\x3c/div>';
+}
+function once(root){var last=root.querySelector('.rv[style*="--i:9;"]');
+ if(last)last.addEventListener("animationend",function(){root.classList.add("seen");},{once:true});}
+function boot(){document.querySelectorAll(".exb:not([data-ready])").forEach(function(el){el.setAttribute("data-ready","1");build(el);once(el);window.addEventListener("resize",function(){build(el);});});}
+boot();if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",boot);
+})();
+</script>

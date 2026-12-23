@@ -1,0 +1,83 @@
+<style>
+/* Travel add-on: five stamps to a row, and large polaroids that drop onto the table in a new random layout each time.
+   Replaces the old "Travel add-on: polaroids drop onto the table" block. */
+@media(min-width:737px){.tgtravel .tgt-grid{grid-template-columns:repeat(5,minmax(0,1fr));}}
+.tgt-lb .tgt-lb-head{margin-bottom:1.25rem;}
+.tgt-lb .tgt-stage{width:var(--sw,92vw);height:var(--sh,70vh);max-width:none;aspect-ratio:auto;}
+.tgt-lb .tgt-pol,.tgt-lb .tgt-pol.settled,.tgt-lb .tgt-pol.settled:hover{left:var(--fx,50%);top:var(--fy,50%);width:var(--fw,20%);transform:translate(-50%,-50%) rotate(var(--fr,0deg));}
+@keyframes tgt-drop{0%{opacity:0;transform:translate(-50%,-50%) translateY(-18px) rotate(calc(var(--fr) + 4deg)) scale(1.06);}70%{opacity:1;transform:translate(-50%,-50%) translateY(2px) rotate(var(--fr)) scale(.995);}100%{opacity:1;transform:translate(-50%,-50%) rotate(var(--fr)) scale(1);}}
+@keyframes tgt-dev{0%{opacity:.3;filter:grayscale(1) brightness(1.45) contrast(.6);}100%{opacity:1;filter:none;}}
+.tgt-pol.tgt-drop{animation:tgt-drop .55s cubic-bezier(.2,.8,.3,1) var(--d,0ms) both!important;}
+.tgt-pol.tgt-drop img{animation:tgt-dev 1.2s ease-out calc(var(--d,0ms) + 150ms) both!important;}
+@media(prefers-reduced-motion:reduce){.tgt-pol.tgt-drop,.tgt-pol.tgt-drop img{animation:none!important;}}
+</style><script>
+(function(){
+"use strict";
+var K=1.16,TILT=9,GAP=8,MAXW=400,SIZE=.75; // polaroid height / width, most tilt in degrees, space between two, largest width, and how much of the largest fit to use (phones always use all of it)
+var html=document.documentElement,sb=0,wired=false,seed=1,lb,stage;
+var reduce=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+// Remember the scrollbar's width while it is still showing.
+function measure(){if(!html.classList.contains("tgt-locked")&&html.style.overflow!=="hidden")sb=window.innerWidth-html.clientWidth;}
+// Seeded random numbers, so resizing the window keeps the same arrangement.
+function maker(s){return function(){s=(s*16807)%2147483647;return (s-1)/2147483646;};}
+function corners(p,w,g){var a=p.r*Math.PI/180,c=Math.cos(a),s=Math.sin(a),x=w/2+g,y=w*K/2+g;
+ return [[-x,-y],[x,-y],[x,y],[-x,y]].map(function(q){return [p.x+q[0]*c-q[1]*s,p.y+q[0]*s+q[1]*c];});}
+// Do two tilted rectangles touch? (No, if any of their sides separates them.)
+function touch(A,B){return ![A,B].some(function(R){return [0,1].some(function(i){
+ var nx=R[i+1][1]-R[i][1],ny=R[i][0]-R[i+1][0],pr=function(Q){return Q.map(function(q){return q[0]*nx+q[1]*ny;});},a=pr(A),b=pr(B);
+ return Math.max.apply(0,a)<Math.min.apply(0,b)||Math.max.apply(0,b)<Math.min.apply(0,a);});});}
+function plan(n,W,H,size,area){
+ var rnd=maker(seed),opts=[],best=0;
+ for(var c=1;c<=n;c++){var R=Math.ceil(n/c);if(opts.some(function(o){return o.R===R;}))continue;
+  var w=Math.min(MAXW,W/Math.ceil(n/R)/1.06,H/R/K/1.04);opts.push({R:R,w:w});best=Math.max(best,w);}
+ opts=opts.filter(function(o){return o.w>best*.9;});
+ var o=opts[Math.floor(rnd()*opts.length)],rows=[],i,left=n%o.R,order=[];
+ for(i=0;i<o.R;i++){rows.push(Math.floor(n/o.R));order.push([rnd(),i]);}
+ order.sort(function(a,b){return a[0]-b[0];}).slice(0,left).forEach(function(q){rows[q[1]]++;});
+ // Smaller polaroids sit in a smaller area, so they stay together as a group.
+ W*=area;H*=area;
+ // Start as large as the rows allow; shrink a little whenever no random arrangement fits.
+ for(var w=o.w*size;w>30;w*=.97)for(var t=0;t<60;t++){
+  var pts=[],cs=[],ok=true,most=Math.max.apply(0,rows);
+  for(var r=0;r<o.R&&ok;r++){var k=rows[r],cw=Math.min(W/k,W/most*1.25),free=Math.max(0,H/o.R-w*K);
+   for(var j=0;j<k&&ok;j++)for(var a=0;a<12;a++){
+    var p={x:W/2+(j-(k-1)/2)*cw+(rnd()-.5)*w*.24,y:(r+.5)*H/o.R+(rnd()-.5)*Math.min(free,w*.45),r:(rnd()*2-1)*TILT},q=corners(p,w,0),g=corners(p,w,GAP/2);
+    ok=q.every(function(z){return z[0]>=0&&z[0]<=W&&z[1]>=0&&z[1]<=H;})&&!cs.some(function(b){return touch(g,b);});
+    if(ok){pts.push(p);cs.push(g);break;}
+   }}
+  if(ok)return {w:w,pts:pts,W:W,H:H};
+ }
+}
+function layout(){
+ var n=stage?stage.children.length:0;if(!n||!lb.clientHeight)return;
+ var cs=getComputedStyle(lb),head=lb.querySelector(".tgt-lb-head"),
+  W=Math.min(1500,lb.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight)),
+  H=lb.clientHeight-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom)-head.offsetHeight-parseFloat(getComputedStyle(head).marginBottom);
+ H=Math.min(H,W*2);var size=window.innerWidth<737?1:SIZE,P=plan(n,W,H,size,(1+size)/2);if(!P)return;
+ stage.style.setProperty("--sw",P.W+"px");stage.style.setProperty("--sh",P.H+"px");
+ P.pts.forEach(function(p,i){var s=stage.children[i].style;
+  s.setProperty("--fx",p.x.toFixed(1)+"px");s.setProperty("--fy",p.y.toFixed(1)+"px");s.setProperty("--fw",P.w.toFixed(1)+"px");s.setProperty("--fr",p.r.toFixed(1)+"deg");});
+}
+function drop(){
+ [].forEach.call(stage.querySelectorAll(".tgt-pol:not([data-dropped])"),function(el,i){
+  el.setAttribute("data-dropped","1");
+  var d=reduce?0:80+i*90;
+  el.style.setProperty("--d",d+"ms");el.classList.add("tgt-drop");
+  setTimeout(function(){el.classList.remove("tgt-drop");},reduce?0:d+1500);
+ });
+}
+function deal(){if(!stage.children.length)return;seed=1+Math.floor(Math.random()*2147483000);layout();drop();}
+// Keep the page from shifting: hold the scrollbar's space while the photos are open.
+function lock(){var on=lb.classList.contains("open");html.classList.toggle("tgt-locked",on);html.style.paddingRight=on&&sb>0?sb+"px":"";}
+function wire(el){
+ if(wired)return;wired=true;lb=el;stage=lb.querySelector(".tgt-stage");
+ new MutationObserver(lock).observe(lb,{attributes:true,attributeFilter:["class"]});
+ new MutationObserver(deal).observe(stage,{childList:true});
+ lock();deal();
+}
+measure();window.addEventListener("resize",function(){measure();layout();});
+// The photo view is created the first time a stamp is clicked.
+function find(){var el=document.querySelector(".tgt-lb");if(el)wire(el);}
+find();new MutationObserver(find).observe(document.body,{childList:true});
+})();
+</script>

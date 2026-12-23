@@ -1,0 +1,110 @@
+<div class="flgb" aria-label="Where I've lived, worked and travelled, on a globe"></div>
+<style>
+.flgb{--ink:#474747;--k:#000;--hl:rgba(144,144,144,.25);--fr:#DBDBDB;--fr2:#E3E3E3;--fr3:#F0F0F0;--mute:#767676;--e:cubic-bezier(.22,.8,.18,1);font:300 1em/1.5 "Source Sans Pro",sans-serif;color:var(--ink);text-align:left}
+.flgb *{box-sizing:border-box}
+.flgb .caps{font:600 .75em/1.4 "Raleway",sans-serif;letter-spacing:.18em;text-transform:uppercase;color:var(--mute);margin:0}
+.flgb .wrap{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:1.6em;align-items:center}
+.flgb .globe{position:relative;width:100%;max-width:26em;aspect-ratio:1;margin:0 auto;cursor:grab;touch-action:none;user-select:none;opacity:0;transform:scale(.9) rotate(-8deg);transition:opacity .8s,transform 1.2s var(--e)}
+.flgb.go .globe{opacity:1;transform:none}
+.flgb .globe.drag{cursor:grabbing}
+.flgb svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.flgb .sph{fill:url(#flgb-g);stroke:var(--fr);stroke-width:.8}
+.flgb .grat{fill:none;stroke:var(--fr2);stroke-width:.45}
+.flgb .arc{fill:none;stroke:var(--k);stroke-width:1.1;stroke-linecap:round}
+.flgb .arc.back{stroke:var(--fr);stroke-dasharray:2 2}
+.flgb .lb{position:absolute;transform:translate(.7em,-50%);padding:0;border:0;background:none;font:700 .72em/1.3 "Raleway",sans-serif;letter-spacing:.1em;text-transform:uppercase;color:var(--k);white-space:nowrap;cursor:pointer;transition:opacity .2s}
+.flgb .lb.v{color:var(--mute);font-weight:600}
+.flgb .lb.hid,.flgb .lb.v:not(.on){opacity:0;pointer-events:none}
+.flgb .lb.lft{transform:translate(calc(-100% - .7em),-50%)}
+.flgb .lb.on{text-decoration:underline;text-underline-offset:3px}
+.flgb .side{display:flex;flex-direction:column;gap:1em}
+.flgb .panel{padding:1em 1.1em;border:1px solid var(--fr);border-radius:4px;min-height:8.5em}
+.flgb .panel h4{margin:.15em 0 .35em;font:800 1.35em/1.15 "Raleway",sans-serif;letter-spacing:.06em;color:var(--k);text-transform:uppercase}
+.flgb .panel ul{list-style:none;margin:0;padding:0;font-size:.92em}
+.flgb .panel li{padding:.15em 0}
+.flgb .panel li::before{content:"— ";color:var(--mute)}
+.flgb .panel a{color:inherit;text-decoration:underline;text-decoration-color:var(--fr);text-underline-offset:3px}
+.flgb .panel a:hover{color:var(--k);text-decoration-color:var(--k)}
+.flgb .chips{display:flex;flex-wrap:wrap;gap:.4em}
+.flgb .chips p{flex-basis:100%;margin:.3em 0 0}
+.flgb .chip{padding:.3em .75em;border:1px solid var(--fr);border-radius:4px;background:#fff;font:600 .75em/1.3 "Raleway",sans-serif;letter-spacing:.1em;text-transform:uppercase;color:var(--ink);cursor:pointer;transition:border-color .2s,color .2s,background .2s}
+.flgb .chip.n{font-variant-numeric:tabular-nums}
+.flgb .chip:hover{border-color:var(--k);color:var(--k)}
+.flgb .chip[aria-pressed="true"]{background:var(--k);border-color:var(--k);color:#fff}
+.flgb .hint{font-size:.82em;color:var(--mute);margin:0}
+@media (max-width:720px){.flgb .wrap{grid-template-columns:1fr}.flgb .globe{max-width:20em}}
+@media (prefers-reduced-motion:reduce){.flgb .globe{transition:none}}
+</style>
+<script>
+(function(){
+var D=Math.PI/180,CX=100,CY=100,RAD=88;
+var PL=[
+ ["Bay Area",37.77,-122.42,1,"2018–2021",[["Regional Manager","CodeDay Bay Area","https://www.codeday.org/"]]],
+ ["Wuhan",30.59,114.31,1,"Summer 2023",[["Research Assistant Intern","Huazhong University, School of Computer Science & Technology","http://english.hust.edu.cn/"]]],
+ ["Kunshan",31.39,120.98,1,"2023–2025",[["Student Representative","Duke Kunshan University, Divison of Natural and Applied Science","https://dnas.dukekunshan.edu.cn/"],["Varsity Men's Volleyball Captain","Duke Kunshan University, Athletics","https://athletics.dukekunshan.edu.cn/"]]],
+ ["Hanover",43.7,-72.29,1,"Now",[["Co-founder","Vigil","https://vigil-ai.co/"],["Community Network Chair","Dartmouth CARE","https://gsc.dartmouth.edu/care"],["Executive Board Member","Dartmouth Graduate Student Council","https://gsc.dartmouth.edu/"]]],
+ ["Peru",-9.19,-75.02,0],["Taiwan",23.7,120.96,0],["Japan",36.2,138.25,0],["Malaysia",4.21,101.98,0],["Korea",36.5,127.8,0]
+];
+var ROUTE=[0,2,1,2,3];
+function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/"/g,"&quot;");}
+function vec(lat,lon){lat*=D;lon*=D;return [Math.cos(lat)*Math.cos(lon),Math.cos(lat)*Math.sin(lon),Math.sin(lat)];}
+function build(root){
+ var h='<div class="wrap"><div class="globe" role="img" aria-label="A globe showing the route Bay Area, Kunshan, Wuhan, Kunshan, Hanover, plus five places visited. Drag to spin."><svg viewBox="0 0 200 200"><defs><radialGradient id="flgb-g" cx="38%" cy="32%" r="75%"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#ECECEC"/></radialGradient></defs><circle class="sph" cx="100" cy="100" r="88"/><path class="grat"/><path class="arc back"/><path class="arc front"/><g class="pts"></g><g class="env"><circle r="3.4" fill="#fff" stroke="#474747" stroke-width=".6"/><circle r="1.9" fill="#000"/></g></svg>';
+ PL.forEach(function(p,i){h+='<button class="lb'+(p[3]?"":" v")+(p[0]=="Wuhan"?" lft":"")+'" data-i="'+i+'">'+p[0]+'</button>';});
+ h+='</div><div class="side"><div class="panel" aria-live="polite"></div><div class="chips"><p class="caps">Lived & Worked</p>';
+ PL.forEach(function(p,i){if(p[3])h+='<button class="chip" data-i="'+i+'" aria-pressed="false">'+p[0]+'</button>';});
+ h+='<p class="caps">Visited · Photos In About</p>';
+ PL.forEach(function(p,i){if(!p[3])h+='<button class="chip" data-i="'+i+'" aria-pressed="false">'+p[0]+'</button>';});
+ h+='</div><p class="hint">Drag the globe to spin it. The moving dot follows the route in order.</p></div></div>';
+ root.innerHTML=h;
+ var gl=root.querySelector(".globe"),grat=root.querySelector(".grat"),af=root.querySelector(".arc.front"),ab=root.querySelector(".arc.back"),pts=root.querySelector(".pts"),env=root.querySelector(".env"),panel=root.querySelector(".panel"),lbs=root.querySelectorAll(".lb");
+ var lam=-150,phi=22,target=null,drag=null,idle=0,sel=-1,red=matchMedia("(prefers-reduced-motion: reduce)").matches,t0=performance.now(),vis=false;
+ function rot(v){var l=-lam*D,p=phi*D,x=v[0]*Math.cos(l)-v[1]*Math.sin(l),y=v[0]*Math.sin(l)+v[1]*Math.cos(l),z=v[2];
+  // x now points toward the centre longitude; tilt by phi around the y axis.
+  var x2=x*Math.cos(p)+z*Math.sin(p),z2=-x*Math.sin(p)+z*Math.cos(p);return [x2,y,z2];}
+ function proj(v,lift){var r=rot(v),s=1+(lift||0);return {x:CX+RAD*r[1]*s,y:CY-RAD*r[2]*s,front:r[0]>0||Math.hypot(r[1]*s,r[2]*s)>1};}
+ function slerp(a,b,t){var d=Math.acos(Math.max(-1,Math.min(1,a[0]*b[0]+a[1]*b[1]+a[2]*b[2])));if(d<1e-6)return a;var s=Math.sin(d),k1=Math.sin((1-t)*d)/s,k2=Math.sin(t*d)/s;return [a[0]*k1+b[0]*k2,a[1]*k1+b[1]*k2,a[2]*k1+b[2]*k2];}
+ var V=PL.map(function(p){return vec(p[1],p[2]);});
+ var legs=[];for(var i=0;i<ROUTE.length-1;i++){var a=V[ROUTE[i]],b=V[ROUTE[i+1]],d=Math.acos(a[0]*b[0]+a[1]*b[1]+a[2]*b[2]);legs.push({a:a,b:b,h:Math.max(.02,d*.07)});}
+ function line(pts){var f="",b="";pts.forEach(function(p,i){var prev=pts[i-1];var c=p.x.toFixed(2)+" "+p.y.toFixed(2);if(p.front){f+=(prev&&prev.front?"L":"M")+c;}else{b+=(prev&&!prev.front?"L":"M")+c;}});return [f,b];}
+ function draw(now){
+  var g="";
+  for(var lo=-180;lo<180;lo+=30){var s=[];for(var la=-90;la<=90;la+=5)s.push(proj(vec(la,lo)));g+=line(s)[0];}
+  for(var la2=-60;la2<=60;la2+=30){var s2=[];for(var lo2=-180;lo2<=180;lo2+=5)s2.push(proj(vec(la2,lo2)));g+=line(s2)[0];}
+  grat.setAttribute("d",g);
+  var F="",B="";legs.forEach(function(L){var s=[];for(var t=0;t<=1.0001;t+=.04)s.push(proj(slerp(L.a,L.b,t),L.h*Math.sin(Math.PI*t)));var r=line(s);F+=r[0];B+=r[1];});
+  af.setAttribute("d",F);ab.setAttribute("d",B);
+  var ph="";PL.forEach(function(p,i){var q=proj(V[i]);var on=rot(V[i])[0]>0;
+   if(on)ph+=p[3]?'<circle cx="'+q.x+'" cy="'+q.y+'" r="'+(sel===i?3.6:2.6)+'" fill="#000"/>':'<circle cx="'+q.x+'" cy="'+q.y+'" r="'+(sel===i?2.6:1.8)+'" fill="'+(sel===i?"#000":"#fff")+'" stroke="#474747" stroke-width=".8"/>';
+   var lb=lbs[i];lb.classList.toggle("hid",!on);lb.style.left=(q.x/2)+"%";lb.style.top=(q.y/2)+"%";});
+  pts.innerHTML=ph;
+  // The dot loops the route: 3s per leg.
+  var T=((now-t0)/3000)%legs.length,li=Math.floor(T),f=T-li,L=legs[li],e=proj(slerp(L.a,L.b,f),L.h*Math.sin(Math.PI*f));
+  env.style.display=red?"none":"";env.setAttribute("transform","translate("+e.x.toFixed(2)+" "+e.y.toFixed(2)+")");env.style.opacity=e.front?1:.25;
+ }
+ function show(i){
+  sel=i;root.querySelectorAll(".chip").forEach(function(c){c.setAttribute("aria-pressed",String(+c.dataset.i===i));});lbs.forEach(function(l){l.classList.toggle("on",+l.dataset.i===i);});
+  if(i<0){panel.innerHTML='<p class="caps">4 Homes · 5 Visits</p><h4>Bay Area → Hanover</h4><p style="margin:0">One route across the Pacific twice. Pick a place to see what happened there.</p>';return;}
+  var p=PL[i];
+  if(!p[3]){panel.innerHTML='<p class="caps">Visited</p><h4>'+p[0]+'</h4><p style="margin:0">Photos from '+p[0]+' are in the About section.</p>';return;}
+  panel.innerHTML='<p class="caps">'+p[4]+'</p><h4>'+p[0]+'</h4><ul>'+p[5].map(function(r){return '<li>'+esc(r[0])+' @ <a href="'+r[2]+'" target="_blank" rel="noopener">'+esc(r[1])+'</a></li>';}).join("")+'</ul>';
+ }
+ function fly(i){var p=PL[i];target=[p[2],Math.max(-50,Math.min(50,p[1]))];show(i);idle=performance.now();}
+ function tick(now){
+  if(!vis){requestAnimationFrame(tick);return;}
+  if(target){var dl=((target[0]-lam+540)%360)-180,dp=target[1]-phi;lam+=dl*.08;phi+=dp*.08;if(Math.abs(dl)<.05&&Math.abs(dp)<.05)target=null;}
+  else if(!drag&&!red&&sel<0&&now-idle>3500)lam=(lam+.06)%360;
+  draw(now);requestAnimationFrame(tick);
+ }
+ gl.addEventListener("pointerdown",function(e){if(e.target.closest(".lb"))return;drag={x:e.clientX,y:e.clientY,l:lam,p:phi};target=null;gl.setPointerCapture(e.pointerId);gl.classList.add("drag");});
+ gl.addEventListener("pointermove",function(e){if(!drag)return;var k=180/gl.clientWidth;lam=drag.l-(e.clientX-drag.x)*k;phi=Math.max(-60,Math.min(60,drag.p+(e.clientY-drag.y)*k));});
+ function up(){if(drag){drag=null;idle=performance.now();gl.classList.remove("drag");}}
+ gl.addEventListener("pointerup",up);gl.addEventListener("pointercancel",up);
+ root.addEventListener("click",function(e){var b=e.target.closest(".chip,.lb");if(!b)return;var i=+b.dataset.i;if(sel===i){show(-1);return;}fly(i);});
+ show(-1);draw(t0);requestAnimationFrame(tick);
+ if("IntersectionObserver" in window){new IntersectionObserver(function(es){vis=es[0].isIntersecting;if(vis)root.classList.add("go");}).observe(root);}else{vis=true;root.classList.add("go");}
+}
+function boot(){document.querySelectorAll(".flgb:not([data-ready])").forEach(function(el){el.setAttribute("data-ready","1");build(el);});}
+boot();if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",boot);
+})();
+</script>

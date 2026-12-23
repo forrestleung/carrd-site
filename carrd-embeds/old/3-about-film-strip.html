@@ -1,0 +1,94 @@
+<div class="flfm" aria-label="Places, as a film strip"></div>
+<style>
+.flfm{--ink:#474747;--k:#000;--hl:rgba(144,144,144,.25);--fr:#DBDBDB;--fr2:#E3E3E3;--fr3:#F0F0F0;--mute:#767676;--film:#232323;--e:cubic-bezier(.22,.8,.18,1);font:300 1em/1.5 "Source Sans Pro",sans-serif;color:var(--ink);text-align:left}
+.flfm *{box-sizing:border-box}
+.flfm .caps{font:600 .75em/1.4 "Raleway",sans-serif;letter-spacing:.18em;text-transform:uppercase;color:var(--mute);margin:0}
+.flfm .seg{position:relative;display:flex;gap:3px;margin:.5em 0 .3em}
+.flfm .seg button{position:relative;flex:var(--n) 1 0;min-width:0;height:2.6em;padding:0 .6em;border:0;border-radius:0;background:var(--fr3);font:700 .72em/1 "Raleway",sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--ink);text-align:left;cursor:pointer;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;transition:background .25s,color .25s}
+.flfm .seg button:first-child{border-radius:4px 0 0 4px}.flfm .seg button:last-child{border-radius:0 4px 4px 0}
+.flfm .seg button span{position:relative;z-index:1}
+.flfm .seg .ab{display:none}
+.flfm .seg button i{position:absolute;inset:0 auto 0 0;width:var(--f,0%);background:var(--hl)}
+.flfm .seg button.on{background:var(--k);color:#fff}
+.flfm .seg button.on i{background:rgba(255,255,255,.18)}
+.flfm .seg button:focus-visible{outline:2px solid var(--k);outline-offset:2px}
+.flfm .head{position:absolute;top:-.45em;bottom:-.45em;width:2px;background:var(--k);pointer-events:none;transition:left .1s linear}
+.flfm .head::after{content:"";position:absolute;top:-.25em;left:-.3em;border:.35em solid transparent;border-top-color:var(--k)}
+.flfm .info{display:flex;justify-content:space-between;align-items:baseline;gap:1em;margin:.7em 0 .5em}
+.flfm .info b{font:800 1.1em/1.2 "Raleway",sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--k)}
+.flfm .strip{position:relative;overflow-x:auto;scroll-behavior:smooth;scrollbar-width:thin;cursor:grab;background:var(--film);border-radius:4px;padding:1.5em 0 2.5em;-webkit-overflow-scrolling:touch}
+.flfm .strip.drag{cursor:grabbing;scroll-behavior:auto}
+.flfm .strip::before,.flfm .strip::after{content:"";position:absolute;left:0;height:.7em;width:var(--sw,100%);background:repeating-linear-gradient(90deg,transparent 0 .55em,#f4f4f4 .55em 1.35em,transparent 1.35em 1.9em);border-radius:2px;opacity:.85}
+.flfm .strip::before{top:.4em}.flfm .strip::after{bottom:.3em}
+.flfm .row{display:flex;gap:.55em;padding:0 .55em;width:max-content}
+.flfm .fr{position:relative;flex:0 0 auto;font:inherit;width:12em;border:0;padding:0;background:none;cursor:zoom-in;opacity:0;transform:translateX(2em);transition:opacity .5s,transform .6s var(--e)}
+.flfm.go .fr{opacity:1;transform:none}
+.flfm .fr img{display:block;width:100%;aspect-ratio:4/5;object-fit:cover;filter:grayscale(1) contrast(1.05) brightness(.95);transition:filter .5s}
+.flfm .fr.lit img,.flfm .fr:hover img{filter:none}
+.flfm .fr .n{position:absolute;left:.15em;bottom:-1.25em;font:700 .72em/1 "Raleway",sans-serif;letter-spacing:.1em;color:#e8c46a}
+.flfm .fr .c{position:absolute;right:.15em;bottom:-1.25em;font:600 .72em/1 "Raleway",sans-serif;letter-spacing:.1em;color:#bdbdbd;text-transform:uppercase}
+.flfm .fr:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.flfm .gap{flex:0 0 2.2em;display:grid;place-items:center}
+.flfm .gap span{writing-mode:vertical-rl;transform:rotate(180deg);font:800 .72em/1 "Raleway",sans-serif;letter-spacing:.3em;color:#9a9a9a;text-transform:uppercase}
+.flfm .ctl{display:flex;gap:.4em;justify-content:flex-end;margin-top:.6em}
+.flfm .ctl button{width:2.4em;height:2.4em;border:1px solid var(--fr);border-radius:4px;background:#fff;color:var(--ink);font:700 1em/1 "Raleway",sans-serif;cursor:pointer;transition:border-color .2s,color .2s}
+.flfm .ctl button:hover{border-color:var(--k);color:var(--k)}
+.flfm .lb{position:fixed;inset:0;z-index:9999;display:none;align-items:center;justify-content:center;background:rgba(20,20,20,.86);padding:4vmin;cursor:zoom-out}
+.flfm .lb.open{display:flex}
+.flfm .lb figure{margin:0;max-width:min(36em,92vw);background:#fff;padding:.8em .8em 2.6em;position:relative;animation:flfm-in .4s var(--e)}
+.flfm .lb img{display:block;max-width:100%;max-height:72vh;object-fit:contain}
+.flfm .lb figcaption{position:absolute;left:.9em;right:.9em;bottom:.8em;display:flex;justify-content:space-between;font:700 .75em/1 "Raleway",sans-serif;letter-spacing:.16em;text-transform:uppercase;color:var(--k)}
+@keyframes flfm-in{from{opacity:0;transform:scale(.94) rotate(-1.5deg)}}
+@media (max-width:640px){.flfm .fr{width:9.5em}.flfm .seg button{padding:0 .3em;text-align:center}.flfm .seg .fu{display:none}.flfm .seg .ab{display:inline}}
+@media (prefers-reduced-motion:reduce){.flfm .fr,.flfm .fr img,.flfm .head{transition:none}.flfm .lb figure{animation:none}.flfm .strip{scroll-behavior:auto}}
+</style>
+<script>
+(function(){
+var A="/assets/images/";
+var PLACES=[
+ ["Peru",["gallery02/72522fd2.jpg","gallery02/9cdfdbf9.jpg","gallery02/80533bb5.jpg","gallery02/8bb907d5.jpg","gallery02/abc26dba.jpg"]],
+ ["Taiwan",["gallery03/3bbb7139.jpg","gallery03/af06bb28.jpg","gallery03/e0177416.jpg","gallery03/ebab8a0f.jpg","gallery03/b4a6a527.jpg"]],
+ ["Japan",["gallery04/566ea049.jpg","gallery04/1d7dcd83.jpg","gallery04/d25493e9.jpg","gallery04/d5a3f87a.jpg","gallery04/36796c2d.jpg"]],
+ ["Malaysia",["gallery05/4b507a5d.jpg","gallery05/3073105e.jpg","gallery05/90d56d13.jpg","gallery05/8f2b23db.jpg"]],
+ ["Korea",["gallery01/98035352.jpg","gallery01/461db2ef.jpg","gallery01/a1faee60.jpg","gallery01/01f46716.jpg"]]
+];
+function build(root){
+ var all=[];PLACES.forEach(function(p,pi){p[1].forEach(function(s,k){all.push({p:pi,k:k,src:A+s});});});
+ var h='<p class="caps">Share Of '+all.length+' Frames, By Place</p><div class="seg">';
+ PLACES.forEach(function(p,i){h+='<button data-p="'+i+'" style="--n:'+p[1].length+'" aria-label="Jump to '+p[0]+', '+p[1].length+' frames"><i></i><span class="fu">'+p[0]+' · '+p[1].length+'</span><span class="ab">'+({Peru:"PER",Taiwan:"TWN",Japan:"JPN",Malaysia:"MYS",Korea:"KOR"})[p[0]]+'</span></button>';});
+ h+='<span class="head"></span></div><div class="info" aria-live="polite"><b></b><span class="caps"></span></div><div class="strip" tabindex="0" aria-label="Film strip, scroll sideways"><div class="row">';
+ var n=0;PLACES.forEach(function(p,pi){h+='<div class="gap" aria-hidden="true"><span>'+p[0]+'</span></div>';p[1].forEach(function(s,k){n++;h+='<button class="fr" data-n="'+(n-1)+'" style="transition-delay:'+Math.min(n,6)*70+'ms" aria-label="'+p[0]+', frame '+n+'"><img src="'+A+s+'" alt="'+p[0]+', photo '+(k+1)+'" loading="lazy"><span class="n">'+("0"+n).slice(-2)+'A</span><span class="c">'+p[0]+'</span></button>';});});
+ h+='</div></div><div class="ctl"><button class="pv" aria-label="Previous frames">←</button><button class="nx" aria-label="Next frames">→</button></div><div class="lb" role="dialog" aria-modal="true" aria-label="Enlarged photo"><figure><img alt=""><figcaption><span></span><span></span></figcaption></figure></div>';
+ root.innerHTML=h;
+ var strip=root.querySelector(".strip"),row=root.querySelector(".row"),head=root.querySelector(".head"),seg=root.querySelector(".seg"),segs=seg.querySelectorAll("button"),frs=row.querySelectorAll(".fr"),ib=root.querySelector(".info b"),ic=root.querySelector(".info .caps"),lb=root.querySelector(".lb");
+ function sync(){
+  strip.style.setProperty("--sw",row.scrollWidth+"px");
+  var mid=strip.scrollLeft+strip.clientWidth/2,best=0,bd=1e9;
+  frs.forEach(function(f,i){var c=f.offsetLeft+f.offsetWidth/2,d=Math.abs(c-mid);if(d<bd){bd=d;best=i;}f.classList.toggle("lit",d<strip.clientWidth*.5);});
+  var it=all[best];
+  // Put the playhead over the segment, at the frame's position within its place.
+  var s=segs[it.p],sr=seg.getBoundingClientRect(),br=s.getBoundingClientRect(),cnt=PLACES[it.p][1].length,f=(it.k+.5)/cnt;
+  head.style.left=(br.left-sr.left+br.width*f)+"px";
+  segs.forEach(function(b,i){b.classList.toggle("on",i===it.p);b.style.setProperty("--f",i<it.p?"100%":i>it.p?"0%":(f*100)+"%");});
+  ib.textContent=PLACES[it.p][0];ic.textContent="Frame "+(best+1)+" of "+all.length;
+ }
+ strip.addEventListener("scroll",function(){requestAnimationFrame(sync);},{passive:true});window.addEventListener("resize",sync);
+ function toFrame(i){var f=frs[i];strip.scrollTo({left:f.offsetLeft-strip.clientWidth/2+f.offsetWidth/2,behavior:"smooth"});}
+ seg.addEventListener("click",function(e){var b=e.target.closest("button");if(!b)return;var p=+b.dataset.p,first=all.findIndex(function(x){return x.p===p;});toFrame(first+Math.floor(PLACES[p][1].length/2));});
+ var step=function(d){strip.scrollBy({left:d*strip.clientWidth*.6,behavior:"smooth"});};
+ root.querySelector(".pv").onclick=function(){step(-1);};root.querySelector(".nx").onclick=function(){step(1);};
+ strip.addEventListener("keydown",function(e){if(e.key=="ArrowRight"){step(1);e.preventDefault();}if(e.key=="ArrowLeft"){step(-1);e.preventDefault();}});
+ var dr=null,moved=0;
+ strip.addEventListener("pointerdown",function(e){if(e.pointerType!=="mouse")return;dr={x:e.clientX,s:strip.scrollLeft};moved=0;});
+ window.addEventListener("pointermove",function(e){if(!dr)return;var dx=e.clientX-dr.x;if(Math.abs(dx)>4){moved=1;strip.classList.add("drag");}strip.scrollLeft=dr.s-dx;});
+ window.addEventListener("pointerup",function(){dr=null;strip.classList.remove("drag");});
+ row.addEventListener("click",function(e){var f=e.target.closest(".fr");if(!f||moved)return;var it=all[+f.dataset.n];lb.querySelector("img").src=it.src;lb.querySelector("img").alt=PLACES[it.p][0]+", photo "+(it.k+1);var cs=lb.querySelectorAll("figcaption span");cs[0].textContent=PLACES[it.p][0];cs[1].textContent=("0"+(+f.dataset.n+1)).slice(-2)+"A";lb.classList.add("open");lb.tabIndex=-1;lb.focus();});
+ lb.addEventListener("click",function(){lb.classList.remove("open");});
+ lb.addEventListener("keydown",function(e){if(e.key=="Escape")lb.classList.remove("open");});
+ if("IntersectionObserver" in window){var io=new IntersectionObserver(function(es){if(es[0].isIntersecting){root.classList.add("go");io.disconnect();sync();}},{threshold:.2});io.observe(root);}else root.classList.add("go");
+ sync();
+}
+function boot(){document.querySelectorAll(".flfm:not([data-ready])").forEach(function(el){el.setAttribute("data-ready","1");build(el);});}
+boot();if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",boot);
+})();
+</script>

@@ -1,0 +1,263 @@
+<div class="fltm2" aria-label="Projects mapped by topic"></div>
+<style>
+.fltm2{--ink:#474747;--k:#000;--mut:#6b6b6b;--hl:rgba(144,144,144,.25);--fr:#DBDBDB;--fr2:#E3E3E3;--fr3:#F0F0F0;--e:cubic-bezier(.2,.8,.3,1);font:300 1em/1.625 "Source Sans Pro",sans-serif;color:var(--ink);text-align:left}
+.fltm2 *{box-sizing:border-box}
+.fltm2 ::selection{background:var(--hl);color:var(--k)}
+.fltm2 .wrap{display:grid;grid-template-columns:1.45fr 1fr;gap:1.5em;align-items:start}
+/* The map column stays in view while the list scrolls past it. */
+.fltm2 .mc{position:sticky;top:1em;display:flex;flex-direction:column;gap:.6em}
+.fltm2 .ctl{display:flex;flex-wrap:wrap;align-items:center;gap:.2em 1.1em}
+.fltm2 .q{flex:1 1 11em;max-width:17em;height:max(44px,2.75rem);padding:0 .8em;border:1px solid var(--fr);border-radius:4px;background:#fff;font:inherit;font-size:max(14px,.9em);color:var(--k);transition:border-color .15s}
+.fltm2 .q::placeholder{color:var(--mut)}
+.fltm2 .q:hover{border-color:var(--ink)}
+.fltm2 .q:focus{outline:2px solid var(--k);outline-offset:2px;border-color:var(--k)}
+.fltm2 .tg{display:inline-flex;align-items:center;min-height:44px;min-width:44px;padding:0;border:0;background:none;font:inherit;font-size:max(14px,.9em);color:var(--ink);cursor:pointer;transition:color .15s}
+.fltm2 .tg span{padding-bottom:1px;border-bottom:1px solid transparent;transition:border-color .15s}
+.fltm2 .tg[aria-pressed="true"] span{border-bottom-color:var(--ink)}
+.fltm2 .tg:hover{color:var(--k)}
+.fltm2 .tg:hover span{border-bottom-color:currentColor}
+.fltm2 .tg:disabled{color:#a3a3a3;cursor:default}
+.fltm2 .tg:disabled span{border-bottom-color:transparent}
+.fltm2 .map{position:relative;aspect-ratio:10/8;background:radial-gradient(circle at 50% 50%,var(--fr3),#fff 72%);border:1px solid var(--fr2);border-radius:4px;overflow:hidden}
+.fltm2 svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;user-select:none;-webkit-user-select:none}
+.fltm2 line{stroke:var(--fr);stroke-width:1.2;transition:stroke .2s,stroke-width .2s,opacity .2s}
+.fltm2 line.on{stroke:var(--ink);stroke-width:1.6}
+.fltm2.lsel line:not(.on){opacity:0}
+.fltm2.focus line:not(.on){opacity:.2}
+.fltm2 .n{cursor:grab;touch-action:none;outline:0;transition:opacity .2s}
+.fltm2 .n.drag{cursor:grabbing}
+.fltm2 .n .hit{fill:transparent}
+.fltm2 .hub .c{fill:var(--fr3);stroke:var(--fr);stroke-width:1;transition:fill .15s,stroke .15s}
+.fltm2 .hub text{font-family:"Raleway",sans-serif;font-weight:700;text-transform:uppercase;fill:var(--ink);text-anchor:middle;pointer-events:none;transition:fill .15s}
+.fltm2 .hub .ct{font-weight:600;fill:var(--mut)}
+.fltm2 .pj .c{fill:#fff;stroke:var(--ink);stroke-width:1.5;transition:fill .15s,stroke .15s}
+.fltm2 .pj .num{font-family:"Raleway",sans-serif;font-weight:800;fill:var(--ink);text-anchor:middle;pointer-events:none;transition:fill .15s}
+.fltm2 .pj .nm{font-family:"Source Sans Pro",sans-serif;font-weight:400;fill:var(--ink);text-anchor:middle;pointer-events:none;paint-order:stroke;stroke:#fff;stroke-width:4px;stroke-linejoin:round;transition:fill .15s,opacity .2s}
+.fltm2.nonames .pj:not(.on):not(.peek) .nm{opacity:0}
+.fltm2 .n:hover .c,.fltm2 .n.peek .c{stroke:var(--ink)}
+/* Selected: the site's highlight grey (opaque, so lines stay behind), ink outline and text. */
+.fltm2 .n.on .c{fill:#D6D6D6;stroke:var(--ink)}
+.fltm2 .n.on text,.fltm2 .hub.on .ct{fill:var(--ink)}
+.fltm2 .pj.on .nm,.fltm2 .pj.peek .nm{fill:var(--ink);font-weight:600}
+.fltm2 .n:focus-visible .c{stroke:var(--k);stroke-width:2.5}
+.fltm2.focus .n:not(.on):not(.peek),.fltm2.dim .n.miss{opacity:.3}
+.fltm2 .panel{position:relative;padding:1em 1.1em;border:1px solid var(--fr);border-radius:4px;scroll-margin:8px}
+.fltm2 .panel.idle{padding:0;border:0;font-size:max(13px,.88em);line-height:1.5;color:var(--mut)}
+.fltm2 .panel.idle p{margin:0}
+.fltm2 .panel.swap{animation:fltm2-in .15s ease-out}
+.fltm2 .panel p{margin:.25em 0 .5em}
+.fltm2 .panel .t{color:var(--k);font-weight:400;line-height:1.35;padding-right:3.6em;text-wrap:balance}
+.fltm2 .x{position:absolute;top:.35em;right:.6em;display:inline-flex;align-items:center;justify-content:center;min-width:44px;height:max(44px,2.75rem);padding:0;border:0;background:none;font:300 max(13px,.85rem)/1 "Source Sans Pro",sans-serif;color:var(--ink);cursor:pointer;transition:color .15s}
+.fltm2 .x span{border-bottom:1px solid var(--fr);padding-bottom:1px;transition:border-color .15s}
+.fltm2 .x:hover{color:var(--k)}
+.fltm2 .x:hover span{border-bottom-color:var(--k)}
+.fltm2 .more{margin:0 0 .4em}
+.fltm2 .more summary{display:inline-flex;align-items:center;min-height:44px;cursor:pointer;list-style:none;font-size:max(13px,.9em);color:var(--ink);transition:color .15s}
+.fltm2 .more summary::-webkit-details-marker{display:none}
+.fltm2 .more summary span{border-bottom:1px solid var(--fr);padding-bottom:1px;transition:border-color .15s}
+.fltm2 .more summary .b,.fltm2 .more[open] summary .a{display:none}
+.fltm2 .more[open] summary .b{display:inline}
+.fltm2 .more summary:hover{color:var(--k)}
+.fltm2 .more summary:hover span{border-bottom-color:var(--k)}
+.fltm2 .more .full{max-height:7.5em;overflow:auto;overscroll-behavior:contain;margin:0 0 .5em;padding:0 .4em 0 0;scrollbar-width:thin;scrollbar-color:var(--fr) transparent}
+.fltm2 .more .full:focus-visible{outline:2px solid var(--k);outline-offset:2px}
+.fltm2 .more .full p{margin:0}
+.fltm2 .chips{display:flex;flex-wrap:wrap;gap:.35em;margin:.5em 0 .9em}
+.fltm2 .chips span{padding:.05em .5em;background:var(--hl);font-size:max(11px,.85em)}
+.fltm2 .open{display:inline-flex;align-items:center;height:max(44px,2.75rem);padding:0 1.1em;border:1px solid var(--ink);border-radius:4px;font:700 max(11px,.875em)/1 "Raleway",sans-serif;letter-spacing:.05rem;color:var(--ink);text-decoration:none;transition:border-color .15s,color .15s}
+.fltm2 .open:hover{border-color:var(--k);color:var(--k)}
+.fltm2 button:focus-visible,.fltm2 a:focus-visible,.fltm2 summary:focus-visible{outline:2px solid var(--k);outline-offset:2px}
+.fltm2 ol{list-style:none;margin:0;padding:0}
+.fltm2 li button{display:grid;grid-template-columns:2em 1fr;gap:.45em;align-items:baseline;width:100%;min-height:max(44px,2.6rem);padding:.45em .4em;border:0;border-top:1px solid var(--fr2);background:none;text-align:left;font:inherit;font-size:.9em;line-height:1.35;color:var(--ink);cursor:pointer;transition:background-color .15s,color .15s,opacity .2s}
+.fltm2 li:first-child button{border-top:0}
+.fltm2 li .panel.inl{padding:.15em .4em 1.1em calc(2.45em + .4em);border:0;border-radius:0;font-size:.9em}
+.fltm2 li .panel.inl p{margin:0 0 .5em}
+.fltm2 li button b{font:800 max(11px,.85em)/1 "Raleway",sans-serif}
+.fltm2 li button:hover,.fltm2 li button.peek{color:var(--k)}
+.fltm2 li button.on{background:var(--hl);color:var(--k)}
+.fltm2.dim li button.miss{opacity:.35}
+@keyframes fltm2-in{from{opacity:0}}
+.fltm2.pre svg{opacity:0}
+.fltm2.go svg{animation:fltm2-in .35s var(--e) both}
+@media (max-width:720px){
+.fltm2 .wrap{display:flex;flex-direction:column;gap:1em}
+/* Single column: map, then the list, then the detail card, so a growing card never pushes the list. */
+.fltm2 .mc{position:static;display:contents}
+.fltm2 .ctl{order:1;gap:.2em .9em}.fltm2 .map{order:2;flex:none;width:100%;aspect-ratio:2/3}.fltm2 ol{order:3}.fltm2 .panel{order:4}
+}
+/* very narrow phones: the topic labels cannot shrink below 11px, so the map grows taller instead */
+@media (max-width:360px){.fltm2 .map{aspect-ratio:1/2}}
+@media (prefers-reduced-motion:reduce){.fltm2 *{animation:none!important;transition:none!important}}
+</style>
+<script>
+(function(){
+var T=["Language","ML","Security","Networks","HCI","Finance","Health","Society"];
+// [title, kind, url, one-line lead, topics, short name, full write-up]
+var P=[
+ ["Modeling Dementia Severity from the Conversational Structure of Triadic Outpatient Visits","Paper","https://drive.google.com/file/d/1wYK-MoDmGk-MMD2xxrIUj4DglhOL9UEA/view?usp=sharing/","137 triadic visits from 93 trial participants; models reached a cross-validated R² of 0.295.",[0,1,6],"Dementia Speech",
+  "Investigated the structure and content of 137 recorded triadic visits (patient, caregiver and clinician) from 93 clinical trial participants to predict caregiver-rated dementia severity, with models reaching a cross-validated R² of 0.295. Engineered the semantic feature track, where turn-embedding similarity to DSRS domains raised baseline R² by 0.12 and LLM topic segmentation revealed a shift from cognitive testing to daily care as severity rises."],
+ ["Clean-Label Backdoor Attacks on BERT Spam Filters","Paper","https://drive.google.com/file/d/1X8PUyvsTMUPdowGBFIxaY-fZf3QZW9rZ/view?usp=sharing/","Attack success fell from 90%+ on SST-2 to 20 to 70% across three spam corpora at a 2% poisoning budget.",[0,1,2],"BERT Backdoors",
+  "Tested whether Gan et al.'s (2022) clean-label, triggerless textual backdoor attack transfers from sentiment analysis to spam filters, finding that attack success fell from 90%+ on SST-2 to 20 to 70% across three spam corpora at a 2% poisoning budget. Authored the preprocessing pipeline for three spam corpora with 25k+ emails using SHA-256 deduplication and stratified splits, and aligned the attack scripts with the paper's hyperparameters."],
+ ["Passive Wired-Device Discovery over Wi-Fi","Site","https://forrestleung.github.io/behind-the-wap/index.html#/","A passive, metadata-only 802.11 monitor; a campus capture campaign uncovered 878 wired-side devices.",[3,2],"Behind The WAP",
+  "Developed a passive, metadata-only 802.11 monitor that identifies wired devices hidden behind Wi-Fi access points and maps the network beyond them (gateways, subnets, and DHCP/DNS) without decrypting or transmitting. Spearheaded a cross-building campus capture campaign that uncovered 878 wired-side devices, and reconstructed the network topology in an interactive visualization."],
+ ["PLTR Event Study & Investment Thesis","Site","https://forrestleung.github.io/PLTR-April-2026-Investment-Thesis/index.html#/","Four models, including media sentiment from six outlets, behind a short position with a $103 target.",[5,0],"PLTR Thesis",
+  "Built with Perplexity Computer for the Perplexity Computer Stock Pitch Competition. Applied four models to justify a short position starting April 2026, with a $103 target. Models include an event study on PLTR's +20.6% five-day abnormal return following U.S. strikes on Iran, an options-market volatility analysis, a mainstream-media sentiment tracking engine that scrapes data from six outlets, and a fundamental floor/risk-scenario analysis."],
+ ["Multi-Agent RL Self-Play's Impact on LLM Representational Geometry","Paper","https://drive.google.com/file/d/1Xkchaok7IRA49cd7LFqO0gzMo3dZznUu/view?usp=sharing/","Seven interpretability methods on five Qwen3-4B checkpoints trained via GRPO self-play.",[1,0],"Self-Play Geometry",
+  "Applied seven interpretability methods (probing, CKA, SVD, logit lens, attention analysis, component-level CKA, and in-distribution probing) to five Qwen3-4B checkpoints trained via GRPO self-play under competitive, cooperative, and mixed game pressures. Established a geometry-information dissociation: probes detected no change in decodable state information, while CKA revealed geometric restructuring that correlated with downstream reasoning performance. Attention outputs also diverged more despite unchanged attention entropy, supporting the argument that the pretrained base sets the information ceiling while RL makes existing knowledge more accessible to output layers."],
+ ["SmartRouter: Intelligent Query Routing for Search Engines","Paper","https://drive.google.com/file/d/1tTgmU25c3CQ3LfcyarePQaV1FUfo5dd4/view?usp=sharing/","A Chrome extension with Thompson-sampling routing; 90% user acceptance across 52 surveys and 4 usability studies.",[4,1],"SmartRouter",
+  "Designed a Chrome extension that automatically routes search queries to optimal destinations using lightweight Thompson-sampling semantic classification, with adaptive learning from user overrides that refines routing decisions over time. Ran mixed-methods evaluations with 52 student surveys, 4 usability studies, and NASA-TLX assessments, demonstrating reduced cognitive load and a 90% user acceptance rate for routing decisions."],
+ ["Dartmouth Shuttle Finder","Site","https://forrestleung.github.io/redesign-project/redesigned_shuttle_map.html#/","A static map of routes and pins, turned into a trip planner that answers which bus to take and when it comes.",[4],"Shuttle Finder",
+  "Redesigned Dartmouth's campus shuttle map, turning a static map of routes and pins into a trip planner that answers which bus to take and when it comes."],
+ ["Adaptive Reinforcement Agents for Evolving Cyber Threats (ARES)","Paper","https://drive.google.com/file/d/1ESId2kkWVRXLLZW5QEc9Gx1mFfaF-OXI/view?usp=sharing/","GNN-based code analysis with multi-agent RL for detection, containment and autonomous patching.",[2,1],"ARES",
+  "Proposed a hybrid cybersecurity defense framework combining GNN-based code analysis with multi-agent RL for real-time malware detection, containment, and autonomous patch generation, built around a closed-loop CI/CD simulation environment for detecting zero-day exploits. Analyzed safety failure modes including reward hacking, sim-to-real gaps, and the verifiability of LLM-generated patches."],
+ ["Sentiment Analysis on Instagram and X for the 2024 U.S. Presidential Election","Paper","https://drive.google.com/file/d/1r-_8C0l4n3u591H3ZBqjM0d5wz_kIYyw/view?usp=sharing/","57k+ posts scored with NLTK VADER, with trend graphs, word clouds and geospatial maps.",[0,7],"Election Sentiment",
+  "Evaluated and visualized public discourse around the 2024 U.S. presidential election by aggregating 57k+ posts from Instagram and X and running sentiment scoring and text processing with NLTK VADER. Built interactive visualizations, including sentiment trend graphs, word clouds, and geospatial maps, to communicate insights and stimulate discussion on the increasing polarization within the electorate."]
+];
+var OPEN={Paper:"Read Paper",Site:"Visit Site"};
+function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/"/g,"&quot;");}
+function nn(i){return ("0"+(i+1)).slice(-2);}
+var NS="http://www.w3.org/2000/svg";
+function el(n,a,p){var e=document.createElementNS(NS,n);for(var k in a)e.setAttribute(k,a[k]);if(p)p.appendChild(e);return e;}
+function build(root){
+ var red=matchMedia("(prefers-reduced-motion: reduce)").matches;
+ var cnt=T.map(function(_,t){return P.filter(function(p){return p[4].indexOf(t)>-1;}).length;});
+ var top=cnt.indexOf(Math.max.apply(null,cnt));
+ var h='<div class="wrap"><div class="mc"><div class="ctl"><input class="q" type="search" placeholder="Find a project or topic" aria-label="Find a project or topic"><button type="button" class="tg" data-o="names" aria-pressed="true"><span>Names</span></button><button type="button" class="tg" data-o="lines" aria-pressed="true"><span>All lines</span></button><button type="button" class="tg" data-o="reset" disabled><span>Reset layout</span></button></div><div class="map"><svg role="group" aria-label="Topics, sized by number of projects. Drag a circle to move it."></svg></div><div class="panel idle" aria-live="polite"></div></div><ol>';
+ P.forEach(function(p,i){h+='<li><button data-p="'+i+'" aria-pressed="false"><b>'+nn(i)+'</b><span>'+esc(p[0])+'</span></button></li>';});
+ h+='</ol></div>';root.innerHTML=h;
+ var mc=root.querySelector(".mc"),map=root.querySelector(".map"),svg=root.querySelector("svg"),panel=root.querySelector(".panel"),qin=root.querySelector(".q"),rst=root.querySelector('[data-o="reset"]');
+ var sel=null,peek=null,moved=false,W=0,Hh=0,nodes=[],links=[],gL,gN,raf=0;
+ var idle='<p>'+P.length+' projects across '+T.length+' topics, with '+T[top]+' the most shared. Drag a circle to rearrange the map, or pick one to read more.</p>';
+ // Nodes: topics are circles sized by how many projects they hold; projects are small numbered circles.
+ function make(){
+  svg.innerHTML="";gL=el("g",{},svg);gN=el("g",{},svg);
+  var fs=parseFloat(getComputedStyle(root).fontSize)||16,tf=Math.max(11,fs*.7),nf=Math.max(11,fs*.78),lf=Math.max(11,fs*.74),pr=Math.max(15,fs*1.05);
+  nodes=[];links=[];
+  T.forEach(function(t,i){var g=el("g",{"class":"n hub",tabindex:"0",role:"button","aria-pressed":"false","aria-label":t+", "+cnt[i]+" project"+(cnt[i]==1?"":"s"),"data-t":i},gN);
+   el("circle",{"class":"hit"},g);var c=el("circle",{"class":"c"},g);
+   var a=el("text",{"font-size":tf,"letter-spacing":tf*.1,y:-tf*.15},g);a.textContent=t;
+   var b=el("text",{"class":"ct","font-size":tf,y:tf*1.05},g);b.textContent=cnt[i];
+   nodes.push({g:g,c:c,k:["t",i],tw:a.getComputedTextLength()});});
+  // Every topic circle fits the longest name; each extra project then adds a step, so size reads as count.
+  var base=Math.max.apply(null,nodes.map(function(n){return n.tw;}))/2+tf*.8,step=Math.max(3,Math.min(W||400,Hh||400)*.012);
+  var need=0,area=(W||400)*(Hh||400);T.forEach(function(_,i){need+=Math.PI*Math.pow(base+(cnt[i]-1)*step+5,2);});
+  var k=Math.min(1,Math.sqrt(area*.36/need));if(k<1){step*=k;base=Math.max(Math.max.apply(null,nodes.map(function(n){return n.tw;}))/2+5,base*k);}
+  nodes.forEach(function(n,i){n.r=base+(cnt[i]-1)*step;n.cr=n.r+6;n.c.setAttribute("r",n.r);n.g.firstChild.setAttribute("r",n.r);});
+  P.forEach(function(p,i){var g=el("g",{"class":"n pj",tabindex:"-1",role:"button","aria-pressed":"false","aria-label":(i+1)+": "+p[0],"data-p":i},gN);
+   el("circle",{"class":"hit",r:22},g);el("circle",{"class":"c",r:pr},g);
+   var n=el("text",{"class":"num","font-size":nf,y:nf*.36},g);n.textContent=i+1;
+   var m=el("text",{"class":"nm","font-size":lf,y:pr+lf*1.15},g);m.textContent=p[5];
+   var lw=m.getComputedTextLength();nodes.push({g:g,k:["p",i],r:pr,cr:Math.max(24,lw/2*.8),lw:lw,lh:pr+lf*1.4,hw:Math.max(pr,lw/2)+3,up:pr,dn:pr+lf*1.4});
+   p[4].forEach(function(t){links.push({a:nodes[t],b:nodes[T.length+i],e:el("line",{"data-p":i,"data-t":t},gL)});});});
+ }
+ // A small force layout: links pull each project toward its topics, every pair pushes apart, and the frame keeps them in.
+ function seed(){var tall=Hh>W;
+  nodes.forEach(function(n,i){n.fx=null;n.vx=n.vy=0;
+   if(n.k[0]=="t"){var a=-Math.PI/2+i*2*Math.PI/T.length;n.x=W*(.5+Math.cos(a)*(tall?.3:.36));n.y=Hh*(.5+Math.sin(a)*(tall?.36:.36));}
+   else{var p=P[n.k[1]],x=0,y=0;p[4].forEach(function(t){x+=nodes[t].x;y+=nodes[t].y;});n.x=x/p[4].length*.6+W*.2+(i%3-1)*3;n.y=y/p[4].length*.6+Hh*.2+(i%2?3:-3);}});}
+ function tick(al){
+  var L=Math.min(W,Hh)*.2;
+  links.forEach(function(l){var dx=l.b.x-l.a.x,dy=l.b.y-l.a.y,d=Math.hypot(dx,dy)||1,want=l.a.r+L,f=(d-want)/d*.06*al;
+   l.b.vx-=dx*f;l.b.vy-=dy*f;l.a.vx+=dx*f*.25;l.a.vy+=dy*f*.25;});
+  for(var i=0;i<nodes.length;i++)for(var j=i+1;j<nodes.length;j++){var a=nodes[i],b=nodes[j],dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy)||.1,min=a.cr+b.cr+6;
+   var f=(min*1.6>d?(min*1.6-d)/d*.035*al:0)+(min>d?(min-d)/d*.35:0);a.vx-=dx*f;a.vy-=dy*f;b.vx+=dx*f;b.vy+=dy*f;}
+  nodes.forEach(function(n){n.vx+=(W/2-n.x)*.004*al;n.vy+=(Hh/2-n.y)*.004*al;
+   if(n.fx!=null){n.x=n.fx;n.y=n.fy;n.vx=n.vy=0;return;}
+   n.vx*=.55;n.vy*=.55;n.x+=n.vx;n.y+=n.vy;
+   var lw=n.lw?Math.max(n.r,n.lw/2):n.r,bot=n.lh||n.r;
+   n.x=Math.max(lw+4,Math.min(W-lw-4,n.x));n.y=Math.max(n.r+4,Math.min(Hh-bot-4,n.y));});
+  sep();
+ }
+ // Hard separation: topic circles keep a gap from each other, and nothing may sit on a project's circle or name.
+ function clamp(n){var lw=n.lw?Math.max(n.r,n.lw/2):n.r,bot=n.lh||n.r;n.x=Math.max(lw+4,Math.min(W-lw-4,n.x));n.y=Math.max(n.r+4,Math.min(Hh-bot-4,n.y));}
+ function sep(){var G=8;
+  for(var it=0;it<3;it++)for(var i=0;i<nodes.length;i++)for(var j=i+1;j<nodes.length;j++){var a=nodes[i],b=nodes[j],mx=0,my=0;
+   if(!a.hw&&!b.hw){var dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy)||.1,o=a.r+b.r+G-d;if(o>0){mx=dx/d*o;my=dy/d*o;}}
+   else if(!a.hw||!b.hw){var c=a.hw?b:a,q=a.hw?a:b,px=Math.max(q.x-q.hw,Math.min(q.x+q.hw,c.x)),py=Math.max(q.y-q.up,Math.min(q.y+q.dn,c.y)),ex=q.x-px+(px-c.x),ey=0;
+    var dx2=px-c.x,dy2=py-c.y,d2=Math.hypot(dx2,dy2),o2;
+    if(d2<.1){dx2=q.x-c.x;dy2=q.y-c.y;d2=Math.hypot(dx2,dy2)||.1;o2=c.r+G;}else o2=c.r+G-d2;
+    if(o2>0){var ux=dx2/d2*o2,uy=dy2/d2*o2;if(c===a){mx=ux;my=uy;}else{mx=-ux;my=-uy;}}}
+   else{var dx3=b.x-a.x,dy3=b.y-a.y,ox=a.hw+b.hw+G-Math.abs(dx3),oy=(dy3>=0?a.dn+b.up:a.up+b.dn)+G-Math.abs(dy3);
+    if(ox>0&&oy>0){if(ox<oy)mx=(dx3>=0?1:-1)*ox;else my=(dy3>=0?1:-1)*oy;}}
+   if(!mx&&!my)continue;
+   var fa=a.fx!=null,fb=b.fx!=null;if(fa&&fb)continue;var wa=fa?0:fb?1:.5,wb=1-wa;
+   a.x-=mx*wa;a.y-=my*wa;b.x+=mx*wb;b.y+=my*wb;clamp(a);clamp(b);}
+ }
+ function place(){if(!W||nodes.some(function(n){return n.x==null;}))return;nodes.forEach(function(n){n.g.setAttribute("transform","translate("+n.x.toFixed(1)+","+n.y.toFixed(1)+")");});
+  links.forEach(function(l){l.e.setAttribute("x1",l.a.x.toFixed(1));l.e.setAttribute("y1",l.a.y.toFixed(1));l.e.setAttribute("x2",l.b.x.toFixed(1));l.e.setAttribute("y2",l.b.y.toFixed(1));});}
+ function settle(n){for(var i=0;i<n;i++)tick(1-i/n);for(i=0;i<40;i++)sep();place();}
+ // After a drag the rest of the map eases into place over about half a second.
+ function run(){if(red){settle(120);return;}cancelAnimationFrame(raf);var k=0;(function f(){for(var s=0;s<3;s++)tick(.35*(1-k/36));place();if(++k<36)raf=requestAnimationFrame(f);else{for(var i=0;i<40;i++)sep();place();}})();}
+ function size(){var w=map.clientWidth,hh=map.clientHeight;if(!w||!hh){W=0;return false;}
+  if(W&&moved){var sx=w/W,sy=hh/Hh;nodes.forEach(function(n){n.x*=sx;n.y*=sy;if(n.fx!=null){n.fx*=sx;n.fy*=sy;}});W=w;Hh=hh;settle(60);}
+  else{W=w;Hh=hh;seed();settle(320);}
+  svg.setAttribute("viewBox","0 0 "+W+" "+Hh);return true;}
+ function rel(k){
+  if(!k)return function(){return false;};
+  if(k[0]=="p")return function(t,v){return t=="p"?v==k[1]:P[k[1]][4].indexOf(v)>-1;};
+  return function(t,v){return t=="t"?v==k[1]:P[v][4].indexOf(k[1])>-1;};
+ }
+ function paint(){
+  var on=rel(sel),pk=rel(peek&&(!sel||String(peek)!=String(sel))?peek:null),act=sel||peek;
+  root.classList.toggle("focus",!!act);
+  nodes.forEach(function(n){var t=n.k[0],v=n.k[1];n.g.classList.toggle("on",on(t,v));n.g.classList.toggle("peek",pk(t,v));n.g.setAttribute("aria-pressed",String(!!sel&&sel[0]==t&&sel[1]==v));});
+  root.querySelectorAll("li button").forEach(function(e){var v=+e.dataset.p;e.classList.toggle("on",on("p",v));e.classList.toggle("peek",pk("p",v));e.setAttribute("aria-pressed",String(!!sel&&sel[0]=="p"&&sel[1]==v));});
+  links.forEach(function(l){var pi=+l.e.dataset.p,ti=+l.e.dataset.t;l.e.classList.toggle("on",!!act&&(act[0]=="p"?pi==act[1]:ti==act[1]));});
+ }
+ function content(k){
+  if(!k)return idle;
+  var html;
+  // a project opens under its own row in the list: the row already shows the title, so just the write-up
+  if(k[0]=="p"){var p=P[k[1]];return '<p>'+esc(p[6])+'</p><div class="chips">'+p[4].map(function(t){return '<span>'+T[t]+'</span>';}).join("")+'</div><a class="open" href="'+p[2]+'" target="_blank" rel="noopener">'+OPEN[p[1]]+'</a>';
+   html='<p class="t">'+esc(p[0])+'</p><p class="lead">'+esc(p[3])+'</p><details class="more"><summary><span class="a">Read more</span><span class="b">Show less</span></summary><div class="full" tabindex="0" role="region" aria-label="Full write-up, scrollable"><p>'+esc(p[6])+'</p></div></details><div class="chips">'+p[4].map(function(t){return '<span>'+T[t]+'</span>';}).join("")+'</div><a class="open" href="'+p[2]+'" target="_blank" rel="noopener">'+OPEN[p[1]]+'</a>';}
+  else{var n=cnt[k[1]],co=T.map(function(_,t){return t;}).filter(function(t){return t!=k[1]&&P.some(function(p){return p[4].indexOf(k[1])>-1&&p[4].indexOf(t)>-1;});});
+   html='<p class="t">'+T[k[1]]+'</p><p>'+n+' project'+(n==1?"":"s")+', highlighted in the list.'+(co.length?' Shares projects with:':'')+'</p>'+(co.length?'<div class="chips">'+co.map(function(t){return '<span>'+T[t]+'</span>';}).join("")+'</div>':'');}
+  return html+'<button class="x" aria-label="Clear selection"><span>Clear</span></button>';
+ }
+ function fill(){var inl=!!sel&&sel[0]=="p",home=inl?root.querySelector('li button[data-p="'+sel[1]+'"]').parentNode:mc;
+  if(panel.parentNode!==home)home.appendChild(panel);panel.classList.toggle("inl",inl);
+  root.querySelectorAll("li button").forEach(function(b){b.setAttribute("aria-expanded",String(inl&&+b.dataset.p==sel[1]));});
+  panel.innerHTML=content(sel);panel.classList.toggle("idle",!sel);panel.classList.remove("swap");if(sel&&!red){void panel.offsetWidth;panel.classList.add("swap");}}
+ function pick(k,from){sel=k&&sel&&String(sel)==String(k)?null:k;paint();fill();
+  if(sel){var r=panel.getBoundingClientRect(),tg=sel[0]=="p"?panel.parentNode:panel;if(r.bottom>innerHeight||r.top<0)tg.scrollIntoView({block:"nearest",behavior:red?"auto":"smooth"});}}
+ function nkey(e){var g=e.target.closest&&e.target.closest(".n");return g?(g.dataset.p!=null?["p",+g.dataset.p]:["t",+g.dataset.t]):null;}
+ // Drag: a press that moves more than 4px drags the circle and pins it where it is dropped; a press that doesn't is a pick.
+ var drag=null;
+ svg.addEventListener("pointerdown",function(e){var g=e.target.closest(".n");if(!g||e.button>0)return;var n=nodes.filter(function(x){return x.g===g;})[0];
+  drag={n:n,g:g,x:e.clientX,y:e.clientY,on:false,id:e.pointerId};try{g.setPointerCapture(e.pointerId);}catch(_){}});
+ svg.addEventListener("pointermove",function(e){if(!drag||e.pointerId!=drag.id)return;
+  if(!drag.on&&Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<5)return;
+  if(!drag.on){drag.on=true;drag.g.classList.add("drag");}
+  var r=svg.getBoundingClientRect(),n=drag.n;n.fx=Math.max(n.r+2,Math.min(W-n.r-2,(e.clientX-r.left)*W/r.width));n.fy=Math.max(n.r+2,Math.min(Hh-n.r-2,(e.clientY-r.top)*Hh/r.height));
+  n.x=n.fx;n.y=n.fy;if(red)place();else{for(var s=0;s<2;s++)tick(.25);place();}});
+ function end(e){if(!drag||e.pointerId!=drag.id)return;var d=drag;drag=null;d.g.classList.remove("drag");
+  if(d.on){moved=true;rst.disabled=false;run();}else if(e.type=="pointerup")pick(d.n.k);}
+ svg.addEventListener("pointerup",end);svg.addEventListener("pointercancel",end);
+ svg.addEventListener("keydown",function(e){if((e.key=="Enter"||e.key==" ")&&e.target.closest(".n")){e.preventDefault();pick(nkey(e));}});
+ root.addEventListener("click",function(e){if(e.target.closest(".x")){pick(null);return;}
+  var o=e.target.closest(".tg");if(o){var w=o.dataset.o;
+   if(w=="reset"){moved=false;rst.disabled=true;relayout();return;}
+   var v=o.getAttribute("aria-pressed")!="true";o.setAttribute("aria-pressed",String(v));root.classList.toggle(w=="names"?"nonames":"lsel",!v);return;}
+  var b=e.target.closest("li button");if(b)pick(["p",+b.dataset.p]);});
+ // Search dims everything that doesn't match, in the map and the list.
+ qin.addEventListener("input",function(){var q=qin.value.trim().toLowerCase();root.classList.toggle("dim",!!q);
+  function m(p){return (p[0]+" "+p[5]+" "+p[4].map(function(t){return T[t];}).join(" ")).toLowerCase().indexOf(q)>-1;}
+  nodes.forEach(function(n){n.g.classList.toggle("miss",!!q&&(n.k[0]=="t"?T[n.k[1]].toLowerCase().indexOf(q)<0:!m(P[n.k[1]])));});
+  root.querySelectorAll("li button").forEach(function(b){b.classList.toggle("miss",!!q&&!m(P[+b.dataset.p]));});});
+ // Hover and keyboard focus preview the links without changing the card.
+ root.addEventListener("pointerover",function(e){if(e.pointerType=="touch"||drag)return;var b=e.target.closest(".n,li button"),k=null;if(b)k=b.classList.contains("n")?nkey(e):["p",+b.dataset.p];if(String(k)!==String(peek)){peek=k;paint();}});
+ root.addEventListener("pointerleave",function(){if(peek){peek=null;paint();}});
+ root.addEventListener("focusin",function(e){var b=e.target.closest(".n,li button");peek=b?(b.classList.contains("n")?nkey(e):["p",+b.dataset.p]):null;paint();});
+ root.addEventListener("keydown",function(e){if(e.key=="Escape"&&sel)pick(null);});
+ W=map.clientWidth;Hh=map.clientHeight;make();W=0;size();place();fill();paint();var lw=map.clientWidth;
+ // A fresh layout unless the visitor has moved things, in which case their arrangement is scaled to the new size.
+ function relayout(){if(moved){size();place();return;}W=map.clientWidth;Hh=map.clientHeight;make();W=0;size();place();paint();}
+ function re(){if(map.clientWidth&&(Math.abs(map.clientWidth-lw)>1||!W)){lw=map.clientWidth;relayout();}}
+ if(window.ResizeObserver)new ResizeObserver(re).observe(map);window.addEventListener("resize",re);
+ if(document.fonts&&document.fonts.ready)document.fonts.ready.then(function(){if(!moved)relayout();});
+ if(!red&&"IntersectionObserver" in window){var r=root.getBoundingClientRect();if(!r.height||r.top>innerHeight*.85){root.classList.add("pre");var io=new IntersectionObserver(function(es){if(es[0].isIntersecting){io.disconnect();root.classList.remove("pre");root.classList.add("go");setTimeout(function(){root.classList.remove("go");},700);}},{threshold:.2});io.observe(root);}}
+}
+function boot(){document.querySelectorAll(".fltm2:not([data-ready])").forEach(function(el){el.setAttribute("data-ready","1");build(el);});}
+boot();if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",boot);
+})();
+</script>

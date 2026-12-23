@@ -1,0 +1,120 @@
+<div class="fltl" aria-label="Roles over time"></div>
+<style>
+.fltl{--ink:#474747;--k:#000;--hl:rgba(144,144,144,.25);--fr:#DBDBDB;--fr2:#E3E3E3;--fr3:#F0F0F0;--mute:#767676;--lab:14em;--gp:1em;--e:cubic-bezier(.22,.8,.18,1);font:300 1em/1.5 "Source Sans Pro",sans-serif;color:var(--ink);text-align:left;position:relative}
+.fltl *{box-sizing:border-box}
+.fltl .top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.6em 1.5em;margin:0 0 1.1em}
+.fltl .caps{font:600 .75em/1.4 "Raleway",sans-serif;letter-spacing:.18em;text-transform:uppercase;color:var(--mute);margin:0}
+.fltl .stats{display:flex;gap:1.5em;flex-wrap:wrap}
+.fltl .stats b{display:block;font:800 1.5em/1.1 "Raleway",sans-serif;color:var(--k);letter-spacing:.02em}
+.fltl .keys{display:flex;gap:.5em}
+.fltl .key{display:inline-flex;align-items:center;gap:.5em;padding:.35em .8em;border:1px solid var(--fr);border-radius:4px;background:#fff;font:600 .75em/1.3 "Raleway",sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--ink);cursor:pointer;transition:border-color .2s,color .2s,opacity .2s}
+.fltl .key i{width:1.4em;height:.7em;display:inline-block}
+.fltl .key[aria-pressed="false"]{opacity:.45}
+.fltl .key:hover{border-color:var(--k);color:var(--k)}
+.fltl .sw-p,.fltl .b.p{background:var(--ink)}
+.fltl .sw-l,.fltl .b.l{background:repeating-linear-gradient(-45deg,var(--ink) 0 2px,#fff 2px 5px);box-shadow:inset 0 0 0 1px var(--ink)}
+.fltl .plot{position:relative}
+.fltl .row{display:grid;grid-template-columns:var(--lab) 1fr;align-items:center;gap:0 1em;min-height:2.1em;transition:opacity .25s}
+.fltl .row.off{display:none}
+.fltl .row.dim{opacity:.35}
+.fltl .who{font-size:.88em;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fltl .who small{color:var(--mute);font-size:1em}
+.fltl .trk{position:relative;height:2.1em;background:linear-gradient(90deg,var(--fr2) 1px,transparent 1px) 0 0/calc(100%/9) 100%}
+.fltl .b{position:absolute;top:.55em;height:1em;border:0;padding:0;cursor:pointer;transform:scaleX(0);transform-origin:left;transition:transform .9s var(--e),filter .2s}
+.fltl.go .b{transform:none}
+.fltl .b.cur{-webkit-mask:linear-gradient(90deg,transparent,#000 55%);mask:linear-gradient(90deg,transparent,#000 55%)}
+.fltl .b:hover,.fltl .b:focus-visible,.fltl .b[aria-pressed="true"]{filter:brightness(0);outline:none}
+.fltl .b:focus-visible{box-shadow:0 0 0 2px #fff,0 0 0 4px var(--k)}
+.fltl .grp{display:grid;grid-template-columns:var(--lab) 1fr;gap:0 1em;margin:.6em 0 .1em}
+.fltl .grp .caps{color:var(--k)}
+.fltl .axis{display:grid;grid-template-columns:var(--lab) 1fr;gap:0 1em;margin-top:.3em}
+.fltl .yrs{position:relative;height:1.4em}
+.fltl .yrs>span{position:absolute;transform:translateX(-50%);font:600 .72em/1.6 "Raleway",sans-serif;letter-spacing:.06em;color:var(--mute)}
+.fltl .yrs .sh{display:none}
+.fltl .now{position:absolute;top:0;bottom:1.4em;width:0;border-left:1px dashed var(--k);pointer-events:none}
+.fltl .now::before{content:"";position:absolute;top:-.3em;left:-.3em;width:.6em;height:.6em;border-radius:50%;background:var(--k);animation:fltl-p 2s ease-in-out infinite}
+.fltl .now::after{content:"Now";position:absolute;top:-1.9em;left:0;transform:translateX(-50%);font:700 .72em/1.4 "Raleway",sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--k)}
+@keyframes fltl-p{50%{box-shadow:0 0 0 .45em rgba(0,0,0,.12)}}
+.fltl .area{display:grid;grid-template-columns:var(--lab) 1fr;gap:0 1em;align-items:end;margin-top:.9em}
+.fltl .area svg{display:block;width:100%;height:3.2em;overflow:visible}
+.fltl .area path{fill:var(--hl);stroke:var(--ink);stroke-width:1.25;vector-effect:non-scaling-stroke;clip-path:inset(0 100% 0 0);transition:clip-path 1.6s var(--e) .4s}
+.fltl.go .area path{clip-path:inset(0 0 0 0)}
+.fltl .card{margin-top:1.2em;padding:.9em 1.1em;border:1px solid var(--fr);border-radius:4px;min-height:4.6em;background:#fff}
+.fltl .card .caps{margin-bottom:.2em}
+.fltl .card p{margin:0;font-size:1em}
+.fltl .card a{color:inherit;text-decoration:underline;text-decoration-color:var(--fr);text-underline-offset:3px}
+.fltl .card a:hover{color:var(--k);text-decoration-color:var(--k)}
+.fltl .card.hint p{color:var(--mute)}
+.fltl .note{margin:.6em 0 0;font-size:.8em;color:var(--mute)}
+@media (max-width:640px){
+ .fltl{--lab:0px;--gp:0px}
+ .fltl .row,.fltl .grp,.fltl .axis,.fltl .area{grid-template-columns:1fr}
+ .fltl .who{padding-top:.4em;font-size:.85em}
+ .fltl .trk{height:1.6em}.fltl .b{top:.3em}
+ .fltl .grp>span:empty,.fltl .axis>span:empty,.fltl .area>span{display:none}
+ .fltl .yrs .lg{display:none}.fltl .yrs .sh{display:inline}
+}
+@media (prefers-reduced-motion:reduce){.fltl .b,.fltl .area path{transition:none}.fltl .now::before{animation:none}}
+</style>
+<script>
+(function(){
+var Y0=2018,Y1=2027,NOW=2026.95;
+var R=[
+ ["p","Co-founder","Vigil","https://vigil-ai.co/",2025.67,NOW,"Current",1],
+ ["p","Software Engineer Intern","Buxton Consulting","https://buxtonconsulting.com/",2025.42,2025.67,"Summer 2025"],
+ ["p","Research Assistant Intern","Huazhong University, School of Computer Science & Technology","http://english.hust.edu.cn/",2023.42,2023.67,"Summer 2023"],
+ ["p","Global Campaign & Marketing Intern","Crowdera","https://www.gocrowdera.com/",2019,2020.5,"2019–2020"],
+ ["p","Product & User Testing Intern","TTYL","https://www.crunchbase.com/organization/ttyl-inc",2019,2020.5,"2019–2020"],
+ ["l","Community Network Chair","Dartmouth CARE","https://gsc.dartmouth.edu/care",2025.67,NOW,"Current",1],
+ ["l","Executive Board Member","Dartmouth Graduate Student Council","https://gsc.dartmouth.edu/",2025.67,NOW,"Current",1],
+ ["l","Varsity Men's Volleyball Captain","Duke Kunshan University, Athletics","https://athletics.dukekunshan.edu.cn/",2024,2025.5,"2024–2025"],
+ ["l","Student Representative","Duke Kunshan University, Divison of Natural and Applied Science","https://dnas.dukekunshan.edu.cn/",2023,2025.5,"2023–2025"],
+ ["l","Regional Manager","CodeDay Bay Area","https://www.codeday.org/",2018,2021.5,"2018–2021"]
+];
+function pc(y){return ((y-Y0)/(Y1-Y0)*100).toFixed(3)+"%";}
+function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/"/g,"&quot;");}
+function build(root){
+ var cur=R.filter(function(r){return r[7];}).length;
+ var h='<div class="top"><div class="stats"><p class="caps"><b>'+R.length+'</b>Roles</p><p class="caps"><b>2018</b>First Role</p><p class="caps"><b>'+cur+'</b>Current</p></div>'
+ +'<div class="keys"><button class="key" data-k="p" aria-pressed="true"><i class="sw-p"></i>Professional</button><button class="key" data-k="l" aria-pressed="true"><i class="sw-l"></i>Leadership</button></div></div><div class="plot">';
+ ["p","l"].forEach(function(k){
+  h+='<div class="grp" data-g="'+k+'"><span></span><p class="caps">'+(k=="p"?"Professional":"Leadership")+'</p></div>';
+  R.forEach(function(r,i){if(r[0]!=k)return;
+   h+='<div class="row" data-g="'+k+'"><div class="who">'+esc(r[1])+' <small>@ '+esc(r[2])+'</small></div><div class="trk"><button class="b '+k+(r[7]?' cur':'')+'" data-i="'+i+'" aria-pressed="false" aria-label="'+esc(r[6]+": "+r[1]+" at "+r[2])+'" style="left:'+pc(r[4])+';width:'+pc(Y0+r[5]-r[4])+';transition-delay:'+((r[4]-Y0)*90+i*30|0)+'ms"></button></div></div>';
+  });
+ });
+ h+='<div class="axis"><span></span><div class="yrs">';
+ for(var y=Y0;y<Y1;y++)h+='<span style="left:'+pc(y+.5)+'"><span class="lg">'+y+'</span><span class="sh">’'+String(y).slice(2)+'</span></span>';
+ h+='</div></div>';
+ // How many roles overlapped, quarter by quarter.
+ var pts=[],mx=0;for(var t=Y0;t<=NOW;t+=.25){var n=R.filter(function(r){return r[4]<=t&&t<r[5];}).length;mx=Math.max(mx,n);pts.push([t,n]);}
+ var d="M0 40";pts.forEach(function(p){d+=" L"+((p[0]-Y0)/(Y1-Y0)*100).toFixed(2)+" "+(40-p[1]/mx*38).toFixed(2);});d+=" L"+((NOW-Y0)/(Y1-Y0)*100).toFixed(2)+" 40Z";
+ h+='<div class="area"><span class="caps">At Once · Peak '+mx+'</span><svg viewBox="0 0 100 40" preserveAspectRatio="none" aria-label="Number of roles held at the same time, peaking at '+mx+'"><path d="'+d+'"/></svg></div>';
+ h+='<div class="now" style="left:calc(var(--lab) + var(--gp) + (100% - var(--lab) - var(--gp)) * '+((NOW-Y0)/(Y1-Y0)).toFixed(4)+')"></div></div>';
+ h+='<div class="card hint" aria-live="polite"><p class="caps">Hover Or Tap A Bar</p><p>Each bar is one role, placed on the years it ran.</p></div>';
+ h+='<p class="note">Current roles fade in on the left because their start dates aren’t listed.</p>';
+ root.innerHTML=h;
+ var card=root.querySelector(".card"),lock=null;
+ function show(i){
+  if(i==null){card.className="card hint";card.innerHTML='<p class="caps">Hover Or Tap A Bar</p><p>Each bar is one role, placed on the years it ran.</p>';return;}
+  var r=R[i];card.className="card";
+  card.innerHTML='<p class="caps">'+esc(r[6])+' · '+(r[0]=="p"?"Professional":"Leadership")+'</p><p><b style="font-weight:400;color:#000">'+esc(r[1])+'</b> @ <a href="'+r[3]+'" target="_blank" rel="noopener">'+esc(r[2])+'</a></p>';
+ }
+ root.addEventListener("mouseover",function(e){var b=e.target.closest(".b");if(b&&lock==null)show(+b.dataset.i);});
+ root.addEventListener("mouseleave",function(){if(lock==null)show(null);});
+ root.addEventListener("focusin",function(e){var b=e.target.closest(".b");if(b)show(+b.dataset.i);});
+ root.addEventListener("click",function(e){
+  var b=e.target.closest(".b");
+  if(b){var i=+b.dataset.i;lock=lock===i?null:i;root.querySelectorAll(".b").forEach(function(x){x.setAttribute("aria-pressed",String(+x.dataset.i===lock));});
+   root.querySelectorAll(".row").forEach(function(rw){rw.classList.toggle("dim",lock!=null&&!rw.contains(root.querySelector('.b[data-i="'+lock+'"]')));});show(lock==null?i:lock);return;}
+  var k=e.target.closest(".key");
+  if(k){var on=k.getAttribute("aria-pressed")!=="true",keys=root.querySelectorAll(".key");
+   if(!on&&[].filter.call(keys,function(x){return x.getAttribute("aria-pressed")==="true";}).length<2)return;
+   k.setAttribute("aria-pressed",String(on));root.querySelectorAll('[data-g="'+k.dataset.k+'"]').forEach(function(x){x.classList.toggle("off",!on);});}
+ });
+ if("IntersectionObserver" in window){var io=new IntersectionObserver(function(es){es.forEach(function(en){if(en.isIntersecting){root.classList.add("go");io.disconnect();}});},{threshold:.2});io.observe(root);}else root.classList.add("go");
+}
+function boot(){document.querySelectorAll(".fltl:not([data-ready])").forEach(function(el){el.setAttribute("data-ready","1");build(el);});}
+boot();if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",boot);
+})();
+</script>

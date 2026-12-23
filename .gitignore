@@ -1,0 +1,13 @@
+.DS_Store
+.cc-writes/
+__pycache__/
+.claude/
+.impeccable/
+archive/
+ideas/
+mockup/
+APPROVAL.md
+tools/apply-embeds.py
+variants/
+variants.json
+site/

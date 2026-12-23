@@ -1,0 +1,144 @@
+<div class="fsl" aria-label="What I'm listening to and reading"></div>
+<style>
+/* Stamp Ledger: the live board's list, with each entry franked by a small stamp in the travel
+   stamps' perforated shape (it reuses their --tgt-paper-shape / --tgt-edge-shape). Picking or
+   hovering a thread (tag) is shown on the stamps alone: entries that share it get a black
+   perforated edge, the rest dim. No lines, no gutter.
+   Sizes that must survive Carrd's 14.67px phone root use px floors (44px targets, 11px text). */
+.fsl{--ink:#474747;--k:#000;--hl:rgba(144,144,144,.25);--fr:#DBDBDB;--fr3:#F0F0F0;--sw:max(46px,3.3em);font:300 1em/1.625 "Source Sans Pro",sans-serif;color:var(--ink);text-align:left}
+.fsl *{box-sizing:border-box}
+.fsl button{font:inherit;color:inherit}
+.fsl button:focus-visible,.fsl a:focus-visible{outline:2px solid var(--k);outline-offset:3px}
+.fsl ::selection{background:var(--hl);color:var(--k)}
+.fsl .hd{margin:0;font:700 max(12px,.8rem)/1.5 "Raleway",sans-serif;letter-spacing:.25em;text-transform:uppercase;color:var(--ink)}
+.fsl .bar{display:flex;flex-wrap:wrap;align-items:center;gap:0 2.25rem;margin:0 0 .5rem}
+.fsl .fil{display:flex;gap:.5rem;font-size:max(13px,.9rem)}
+.fsl .fil button{display:inline-flex;align-items:center;min-width:44px;min-height:44px;padding:0;border:0;background:none;cursor:pointer;transition:color .15s}
+.fsl .fil button span{border-bottom:1px solid transparent;transition:border-color .15s}
+.fsl .fil button[aria-pressed="true"] span{border-bottom-color:var(--ink)}
+.fsl .fil button:hover{color:var(--k)}
+.fsl .thr{display:flex;flex-wrap:wrap;align-items:center;gap:0 .5em}
+.fsl .cloud{display:flex;flex-wrap:wrap;align-items:center;gap:0 .5em;min-height:44px}
+/* thread toggles and row tags share one quiet chip; the ::before keeps a 44px-tall hit area */
+.fsl .chip{position:relative;display:inline-flex;align-items:center;justify-content:center;min-width:44px;padding:1px 8px;border:0;border-radius:4px;background:var(--hl);font-size:max(12px,.8rem);line-height:1.5;transition:background-color .15s,color .15s}
+.fsl .cloud .chip{font-size:max(12px,.85rem)}
+.fsl .cloud .chip>span{margin-left:.45em;font-variant-numeric:tabular-nums;opacity:.8}
+.fsl button.chip{cursor:pointer}
+.fsl button.chip::before{content:"";position:absolute;left:0;right:0;top:50%;height:44px;transform:translateY(-50%)}
+.fsl button.chip:hover{color:var(--k)}
+.fsl .chip[aria-pressed="true"]{background:var(--k);color:#fff}
+.fsl .clr{min-width:44px;min-height:44px;margin-left:auto;padding:0;border:0;background:none;font-size:max(12px,.85rem);text-decoration:underline;text-decoration-color:var(--fr);text-underline-offset:3px;cursor:pointer;transition:color .15s,text-decoration-color .15s}
+.fsl .clr:hover{color:var(--k);text-decoration-color:var(--k)}
+.fsl .clr[hidden]{display:none}
+.fsl .list{border-bottom:1px solid var(--hl)}
+.fsl .row{display:grid;grid-template-columns:var(--sw) 1fr;gap:1.1em;padding:.9rem 0;border-top:1px solid var(--hl);transition:opacity .2s}
+.fsl .row.dim{opacity:.58}
+.fsl .row[hidden]{display:none}
+.fsl .fr{position:relative;width:var(--sw);aspect-ratio:584/784}
+.fsl .fr::before,.fsl .fr::after{content:"";position:absolute;inset:0;transition:background-color .2s}
+.fsl .fr::before{background:#fff;-webkit-mask:var(--tgt-paper-shape) 0 0/100% 100% no-repeat;mask:var(--tgt-paper-shape) 0 0/100% 100% no-repeat}
+.fsl .fr::after{background:var(--fr);-webkit-mask:var(--tgt-edge-shape) 0 0/100% 100% no-repeat;mask:var(--tgt-edge-shape) 0 0/100% 100% no-repeat}
+.fsl .face{position:absolute;left:5.993%;top:4.401%;width:88.014%;height:91.199%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;background:var(--fr3)}
+.fsl .face svg{width:46%;fill:none;stroke:var(--ink);stroke-width:1.6}
+.fsl .face b{display:flex;flex-direction:column;align-items:center;font:800 max(12px,.8em)/1 "Raleway",sans-serif;color:var(--k)}
+.fsl .face b i{font:700 11px/1.1 "Raleway",sans-serif;font-style:normal;letter-spacing:.06em;text-transform:uppercase;color:var(--ink)}
+.fsl .row.on .fr::after{background-color:var(--k)}
+.fsl .sum{display:flex;flex-direction:column;gap:.1em}
+.fsl .nm{font-size:1rem;line-height:1.4;font-weight:400;color:var(--k)}
+.fsl .by{font-size:max(13px,.85rem);line-height:1.4;color:#6b6b6b}
+.fsl .note{margin:.35em 0 0}
+.fsl .note em{font-style:italic}
+.fsl .tags{display:flex;flex-wrap:wrap;align-items:center;gap:.4em;margin-top:.7em}
+.fsl .go{margin-left:auto;font-size:max(12px,.85rem);color:var(--ink);text-decoration:underline;text-decoration-color:var(--fr);text-underline-offset:3px;transition:color .15s,text-decoration-color .15s}
+.fsl .go:hover{color:var(--k);text-decoration-color:var(--k)}
+.fsl .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+@keyframes fsl-in{from{opacity:0;transform:translateY(4px)}}
+.fsl.pre .row{opacity:0}
+.fsl.go2 .row{animation:fsl-in .4s cubic-bezier(.22,1,.36,1) both;animation-delay:calc(var(--i)*50ms)}
+/* phone: tighter bar and row gaps */
+@media (max-width:480px){.fsl .bar{column-gap:1.5rem}.fsl .row{gap:.8em}}
+@media (prefers-reduced-motion:reduce){.fsl *{animation:none!important;transition:none!important}}
+</style>
+<script>
+/* SAMPLE DATA, replace before publishing: paste the live site's window.TG_ITEMS here (or delete this
+   block so the live one is used). The sample tags are placeholders and every item has "systems",
+   so the threads connect everything; give each entry its own real tags so threads mean something.
+   Your board: newest first is automatic. type is album, track, book or paper.
+   link:"https://..." is optional and adds a Listen / Find It / Read It link. */
+window.TG_ITEMS = window.TG_ITEMS || [
+ { type:"album", date:"2026-12-08", title:"A Love Supreme", creator:"John Coltrane",
+   note:"Put this on during a late rewrite and the whole thing cohered. Still the clearest argument that structure can be <em>devotional</em>.",
+   tags:["jazz","systems"] },
+ { type:"book", date:"2026-12-05", title:"The Dispossessed", creator:"Ursula K. Le Guin",
+   note:"Reread it after a year of building systems. The “ambiguous utopia” subtitle is the honest version of every roadmap I’ve ever written.",
+   tags:["sci-fi","systems"] },
+ { type:"paper", date:"2026-12-02", title:"Attention Is All You Need", creator:"Vaswani et al. (2017)",
+   note:"Went back to the source after a dozen derivatives. Half of what people “know” about it isn’t actually in here.",
+   tags:["ml","systems"] },
+ { type:"track", date:"2026-11-28", title:"Years Of War", creator:"Porter Robinson",
+   note:"On repeat all week. The kind of maximalism that only works because every layer is doing something.",
+   tags:["pop","systems"] }
+];
+</script>
+<script>
+(function(){
+var KIND={album:"Album",track:"Track",book:"Book",paper:"Paper"},GRP={album:"music",track:"music",book:"books",paper:"papers"};
+var GO={album:"Listen",track:"Listen",book:"Find it",paper:"Read it"};
+var FIL=[["all","All"],["music","Music"],["books","Books"],["papers","Papers"]];
+var M=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+var MF=["January","February","March","April","May","June","July","August","September","October","November","December"];
+var ICO={album:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2.5"/>',track:'<path d="M4 10v4M8 7v10M12 4v16M16 8v8M20 11v2"/>',book:'<path d="M12 6c-2-1.5-5-2-8-2v14c3 0 6 .5 8 2 2-1.5 5-2 8-2V4c-3 0-6 .5-8 2zM12 6v14"/>',paper:'<path d="M6 3h8l4 4v14H6zM14 3v4h4M9 11h6M9 14h6M9 17h4"/>'};
+function esc(s){return String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/"/g,"&quot;");}
+function tc(s){s=String(s);return /^[a-z]{1,2}$/i.test(s)?s.toUpperCase():s.replace(/(^|[\s-])([a-z])/g,function(m,a,b){return a+b.toUpperCase();});}
+function fd(s){var p=/^(\d{4})-(\d{2})-(\d{2})$/.exec(s||"");return p?MF[p[2]-1]+" "+(+p[3])+", "+p[1]:esc(s);}
+function build(root){
+ var D=(window.TG_ITEMS||[]).slice().sort(function(a,b){return String(b.date).localeCompare(String(a.date));});
+ if(!D.length){root.innerHTML='<p>Nothing here yet.</p>';return;}
+ var U=window.__fslN=(window.__fslN||0)+1;
+ var red=matchMedia("(prefers-reduced-motion: reduce)").matches,cnt={};
+ D.forEach(function(it){(it.tags||[]).forEach(function(t){cnt[t]=(cnt[t]||0)+1;});});
+ // a thread needs two entries to join; single-entry tags stay as plain chips on their row
+ var tags=Object.keys(cnt).filter(function(t){return cnt[t]>1;}).sort(function(a,b){return cnt[b]-cnt[a]||a.localeCompare(b);});
+ var h='<h3 class="hd">Listening &amp; Reading</h3><div class="bar"><div class="fil" role="group" aria-label="Filter by type">';
+ FIL.forEach(function(f,i){h+='<button type="button" data-f="'+f[0]+'" aria-pressed="'+(i==0)+'"><span>'+f[1]+'</span></button>';});
+ h+='</div>';
+ if(tags.length){h+='<div class="thr"><div class="cloud" role="group" aria-label="Filter by tag">';
+  tags.forEach(function(t){h+='<button type="button" class="chip" data-t="'+esc(t)+'" aria-pressed="false">'+esc(tc(t))+'<span><span class="sr">, </span>'+cnt[t]+'<span class="sr"> entries</span></span></button>';});
+  h+='</div></div>';}
+ h+='<button type="button" class="clr" hidden>Clear</button></div><div class="list">';
+ D.forEach(function(it,i){
+  var p=/^\d{4}-(\d{2})-(\d{2})$/.exec(it.date||"");
+  h+='<div class="row" data-i="'+i+'" style="--i:'+i+'"><div class="fr" aria-hidden="true"><div class="face"><svg viewBox="0 0 24 24">'+(ICO[it.type]||ICO.paper)+'</svg>'+(p?'<b><i>'+M[p[1]-1]+'</i>'+(+p[2])+'</b>':'')+'</div></div><div><div class="sum"><span class="nm">'+esc(it.title)+'</span><span class="by">'+(KIND[it.type]||esc(it.type))+(it.creator?' by '+esc(it.creator):'')+'</span>'+(it.date?'<span class="sr">, '+fd(it.date)+'</span>':'')+'</div>'+(it.note?'<p class="note">'+it.note+'</p>':'')+'<div class="tags">'+(it.tags||[]).map(function(t){return cnt[t]>1?'<button type="button" class="chip" data-t="'+esc(t)+'" aria-label="Show entries tagged '+esc(tc(t))+'">'+esc(tc(t))+'</button>':'<span class="chip">'+esc(tc(t))+'</span>';}).join("")+(it.link?'<a class="go" href="'+encodeURI(it.link)+'" target="_blank" rel="noopener">'+(GO[it.type]||"Open")+'</a>':'')+'</div></div></div>';
+ });
+ h+='</div><p class="sr" aria-live="polite"></p>';
+ root.innerHTML=h;
+ var sr=root.querySelector(".sr[aria-live]"),clr=root.querySelector(".clr"),rows=[].slice.call(root.querySelectorAll(".row")),S={f:"all",t:null,hv:null};
+ function vis(i){return S.f=="all"||GRP[D[i].type]==S.f;}
+ // the whole connection: matching stamps get a black edge, the other visible rows dim
+ function paint(){
+  var t=S.hv||S.t;
+  rows.forEach(function(r,i){var on=!!t&&vis(i)&&(D[i].tags||[]).indexOf(t)>-1;r.classList.toggle("on",on);r.classList.toggle("dim",!!t&&vis(i)&&!on);});
+  clr.hidden=S.f=="all"&&!S.t;
+ }
+ function say(){var n=S.t?D.filter(function(it,i){return vis(i)&&(it.tags||[]).indexOf(S.t)>-1;}).length:0;sr.textContent=S.t?n+" entries tagged "+tc(S.t):"Tag filter cleared";}
+ function setTag(t){S.t=t;root.querySelectorAll(".cloud [data-t]").forEach(function(b){b.setAttribute("aria-pressed",String(b.dataset.t===S.t));});}
+ function setF(f){S.f=f;root.querySelectorAll("[data-f]").forEach(function(b){b.setAttribute("aria-pressed",String(b.dataset.f===f));});rows.forEach(function(r,i){r.hidden=!vis(i);});}
+ root.addEventListener("click",function(e){
+  var f=e.target.closest("[data-f]");if(f){setF(f.dataset.f);paint();if(S.t)say();return;}
+  if(e.target.closest(".clr")){var had=!!S.t;setF("all");setTag(null);paint();sr.textContent=had?"Filters cleared":"Filter cleared";root.querySelector('[data-f="all"]').focus();return;}
+  var t=e.target.closest("button[data-t]");if(t){setTag(S.t===t.dataset.t?null:t.dataset.t);paint();say();}
+ });
+ function hv(v){if(v!==S.hv){S.hv=v;paint();}}
+ root.addEventListener("mouseover",function(e){var t=e.target.closest("button[data-t]");hv(t?t.dataset.t:null);});
+ root.addEventListener("mouseleave",function(){hv(null);});
+ root.addEventListener("focusin",function(e){var t=e.target.closest("button[data-t]");hv(t?t.dataset.t:null);});
+ root.addEventListener("focusout",function(e){if(!root.contains(e.relatedTarget))hv(null);});
+ var r=root.getBoundingClientRect();
+ if(!red&&"IntersectionObserver" in window&&(!r.height||r.top>innerHeight*.85)){root.classList.add("pre");
+  var io=new IntersectionObserver(function(es){if(es[es.length-1].isIntersecting){io.disconnect();root.classList.remove("pre");root.classList.add("go2");setTimeout(function(){root.classList.remove("go2");},900);}},{threshold:.15});io.observe(root);}
+}
+function boot(){document.querySelectorAll(".fsl:not([data-ready])").forEach(function(el){el.setAttribute("data-ready","1");build(el);});}
+// wait for the page so a TG_ITEMS block placed later (the live board's data embed) wins over the sample
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",boot);else boot();
+})();
+</script>

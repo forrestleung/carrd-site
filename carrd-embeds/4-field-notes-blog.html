@@ -1,0 +1,64 @@
+<div class="fnI">
+<ul class="nv" aria-label="All posts" hidden></ul>
+<div class="rd">
+<div class="po">
+<h3>Are We Rewriting History Through Digitization?</h3>
+<div class="tx">
+<p>In an era where the internet is increasingly shaping our understanding of culture and history, the relationship between digital and historic art forms an opportunity for dialogue about how we preserve, interpret, and experience artistic expression. <em>What does this mean for our collective identity and the way we interact with history and creativity?</em></p>
+<p>The power of digital media lies in its accessibility and adaptability. Historical sites, once bound by their geographic locations, can now be experienced through digital reconstructions, virtual tours, and augmented reality overlays. This fusion allows us to engage with history dynamically, layering modern interpretations over traditional artifacts. However, as these experiences become more immersive, the question arises: does digital replication diminish the authenticity of historical spaces, or does it enhance their accessibility and preservation?</p>
+<p>Historical cultural sites, whether century-old temples or gardens, serve as tangible connections to our past. Unlike digital art, which exists in pixels, these sites carry the weight of human hands that built and designed them across generations. They are imbued with historical memory, serving as physical manifestations of cultural identity and architectural beauty.</p>
+<p>Architecture, in particular, reflects the values and aesthetics of different periods. Xiangmen in Suzhou, contrasted against the modern skyscrapers that litter Suzhou's skyline, tells distinct stories about technological progress, artistic preferences, and even social structures. As cities evolve, blending historical sites with contemporary architectural elements, they create a layered narrative of artistic and cultural evolution.</p>
+<p>Perhaps the answer lies in balance. Digital art and historical cultural sites are not in competition but in conversation. Each offers unique advantages in preserving and interpreting human creativity. While digital media provides accessibility, fluidity, and innovation, physical sites offer authenticity, permanence, and a direct connection to the past. Together, they create a comprehensive narrative of artistic evolution, ensuring that history and modernity coexist in an ever-evolving cultural landscape.</p>
+</div>
+</div>
+</div>
+</div>
+<style>
+/* Titles on the left, the chosen post on the right. To add a post, copy a whole "po" block and put it above the newest one.
+   The list of titles builds itself. */
+.fnI{padding:2.4rem 0;font:300 1em/1.625 "Source Sans Pro",sans-serif;color:#474747;text-align:left}
+.fnI *{box-sizing:border-box}
+.fnI p{margin:0;orphans:3;widows:3}
+.fnI p+p{margin-top:.9em}
+.fnI h3{margin:0;font:600 1.15em/1.413 "Source Sans Pro",sans-serif;color:inherit;text-wrap:balance}
+.fnI [hidden]{display:none!important}
+.fnI .po{animation:fnI-in .5s ease-out}
+.fnI .nv{list-style:none;margin:0;padding:0}
+.fnI .nv li{margin:0;padding:0}
+.fnI .nv button{margin:0;border:0;background:none;color:inherit;text-align:left;cursor:pointer;display:block;width:100%;min-height:44px;padding:.55em 0;font:300 1em/1.4 "Source Sans Pro",sans-serif}
+.fnI .nv span{text-decoration:underline;text-decoration-color:transparent;text-decoration-thickness:1px;text-underline-offset:4px;transition:text-decoration-color .18s}
+.fnI .nv button:hover span{text-decoration-color:currentColor}
+/* The open post's title is underlined only once a title has been clicked. */
+.fnI.picked .nv [aria-current=true] span{text-decoration-color:currentColor}
+.fnI .nv button:focus-visible{outline:2px solid #000;outline-offset:-2px}
+.fnI.many{display:grid;grid-template-columns:15rem minmax(0,1fr);gap:0 2.75rem;align-items:start}
+.fnI.many .rd{grid-column:2;scroll-margin-top:1.5rem}
+.fnI .rd .tx{columns:2;column-gap:2.75rem;margin-top:.7rem}
+.fnI.many .rd .tx{columns:auto}
+.fnI .po+.po{margin-top:2.4rem}
+.fnI.many .po{margin-top:0}
+.fnI .nv li+li{border-top:1px solid #DBDBDB}
+.fnI .nv{margin-top:-.44em}
+@keyframes fnI-in{from{opacity:0}}
+@media (max-width:736px){
+.fnI.many{display:block}
+.fnI .rd .tx{columns:auto}
+.fnI .nv{margin-top:0;display:flex;gap:1.4rem;overflow-x:auto;margin-bottom:1rem;border-bottom:1px solid #DBDBDB;scrollbar-width:none}
+.fnI .nv li{flex:0 0 auto;max-width:14rem}
+.fnI .nv li+li{border-top:0}
+.fnI .nv button{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+}
+@media (prefers-reduced-motion:reduce){.fnI *{animation:none!important;transition:none!important}}
+</style>
+<script>
+(function(){
+ document.querySelectorAll(".fnI").forEach(function(r){
+  var p=[].slice.call(r.querySelectorAll(".po"));if(!p.length)return;
+  var n=r.querySelector(".nv"),rd=r.querySelector(".rd");
+  var b=p.map(function(x,i){var li=document.createElement("li"),t=document.createElement("button");t.type="button";
+   t.innerHTML="\x3cspan>"+x.querySelector("h3").innerHTML+"\x3c/span>";t.onclick=function(){r.classList.add("picked");show(i);if(rd.getBoundingClientRect().top< 0)rd.scrollIntoView({block:"start",behavior:matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth"});};li.appendChild(t);n.appendChild(li);return t;});
+  function show(i){p.forEach(function(x,k){x.hidden=k!==i;b[k].setAttribute("aria-current",String(k===i));});}
+  r.classList.add("many");n.hidden=false;show(0);
+ });
+})();
+</script>

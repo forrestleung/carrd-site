@@ -1,0 +1,171 @@
+<div class="pfc" aria-label="Projects: cards linked to topics"></div>
+<style>
+/* Portfolio in the Field Notes design: topics on the left with lines to the projects they hold,
+   an index of every project, and a card with the full write-up. */
+.pfc{--ink:#474747;--k:#000;--hl:rgba(144,144,144,.25);--fr:#DBDBDB;--fr2:#E3E3E3;--fr3:#F0F0F0;--e:cubic-bezier(.2,.8,.3,1);font:300 1em/1.625 "Source Sans Pro",sans-serif;color:var(--ink);text-align:left}
+.pfc *{box-sizing:border-box}
+.pfc .caps{margin:0;font:700 .75em/1.4 "Raleway",sans-serif;letter-spacing:.15rem;text-transform:uppercase}
+.pfc a:focus-visible,.pfc button:focus-visible,.pfc .stage:focus-visible{outline:2px solid var(--k);outline-offset:2px}
+.pfc .bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.6em 1em;margin-bottom:1em}
+.pfc .seg{display:flex;gap:.5rem;font-size:max(13px,.9rem)}
+.pfc .seg button{display:inline-flex;align-items:center;min-width:44px;min-height:44px;padding:0;border:0;background:none;font:inherit;color:var(--ink);cursor:pointer;transition:color .15s}
+.pfc .seg button span{border-bottom:1px solid transparent;transition:border-color .15s}
+.pfc .seg button[aria-pressed="true"]{color:var(--k)}
+.pfc .seg button[aria-pressed="true"] span{border-bottom-color:var(--ink)}
+.pfc .seg button:hover{color:var(--k)}
+.pfc .wrap{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:1.8em;align-items:start}
+.pfc .st{margin-left:auto}
+.pfc .map{position:relative;display:grid;grid-template-columns:8em 1fr;column-gap:3.5em;align-items:center}
+.pfc svg.ln{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
+.pfc svg.ln path{fill:none;stroke:#767676;stroke-width:1;opacity:0;transition:opacity .2s var(--e),stroke .2s}
+.pfc svg.ln path.hv{opacity:1}
+.pfc svg.ln path.on{opacity:1;stroke:var(--k);stroke-width:1.6}
+.pfc .tps,.pfc .idx{list-style:none;margin:0;padding:0;position:relative;z-index:1}
+.pfc .tps{display:flex;flex-direction:column;gap:.4em}
+.pfc .tp{display:flex;align-items:center;justify-content:space-between;gap:.4em;width:100%;min-height:max(44px,2.75rem);padding:0 .7em;border:1px solid var(--fr);border-radius:4px;background:#fff;font:700 .75em/1 "Raleway",sans-serif;letter-spacing:.08rem;text-transform:uppercase;color:var(--ink);cursor:pointer;transition:border-color .15s,color .15s,background-color .15s}
+.pfc .tp i{font-style:normal;color:#6b6b6b;transition:color .15s}
+/* hover = black outline; on (a topic of the open card) = thin underline only, plus hidden "in current card";
+   pressed (filter pinned, aria-pressed) = black fill */
+.pfc .tp:hover{border-color:var(--k);color:var(--k)}
+.pfc .tp.on .nm{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.35em}
+.pfc .tp[aria-pressed="true"]{background:#D6D6D6;border-color:var(--ink);color:var(--k)}
+.pfc .tp[aria-pressed="true"] .nm{text-decoration:none}
+.pfc .tp[aria-pressed="true"] i{color:var(--ink)}
+.pfc .idx button{display:grid;grid-template-columns:1fr;align-items:baseline;width:100%;min-height:max(44px,2.75rem);padding:.5em .5em;border:0;border-top:1px solid var(--fr2);background:none;text-align:left;font:inherit;font-size:.9em;line-height:1.3;color:var(--ink);cursor:pointer;transition:background-color .15s,color .15s,opacity .2s}
+.pfc .idx li:last-child button{border-bottom:1px solid var(--fr2)}
+.pfc .idx .ti,.pfc .idx .ds{display:block}
+.pfc .idx .ds{margin-top:.1em;font-size:max(12px,.85em);line-height:1.35;color:var(--ink)}
+.pfc .idx button:hover,.pfc .idx button.hv{color:var(--k)}
+.pfc .idx button[aria-current="true"]{background:var(--hl);color:var(--k)}
+.pfc .idx button.out{opacity:.35}
+.pfc .stage{position:relative;padding:0 .7em .7em 0;touch-action:pan-y}
+.pfc .stage::before,.pfc .stage::after{content:"";position:absolute;border:1px solid var(--fr);border-radius:4px;background:#fff}
+.pfc .stage::before{inset:.7em 0 0 .7em}
+.pfc .stage::after{inset:.35em}
+.pfc .card{position:relative;z-index:1;display:flex;flex-direction:column;gap:.5em;min-height:17.2em;padding:1.2em 1.3em;border:1px solid var(--ink);border-radius:4px;background:#fff;overflow:hidden}
+.pfc .card h4{position:relative;margin:0;text-wrap:balance;font:400 1.4em/1.2 "Source Sans Pro",sans-serif;color:var(--k)}
+.pfc .card p{position:relative;margin:0;font-size:.95em;line-height:1.55}
+.pfc .card .by{margin-top:-.25em;font-size:max(13px,.92em);color:#6b6b6b}
+.pfc .card .tags{position:relative;display:flex;flex-wrap:wrap;gap:.35em;margin:.2em 0 0;padding:0;list-style:none}
+.pfc .card .tags li{padding:.05em .5em;background:var(--hl);font-size:max(12px,.85em)}
+.pfc .st,.pfc .pos{margin:0;font-size:max(13px,.85rem);font-variant-numeric:tabular-nums}
+.pfc ::selection{background:var(--hl);color:var(--k)}
+.pfc .open{position:relative;align-self:flex-start;margin-top:auto;display:inline-flex;align-items:center;height:max(44px,2.75rem);padding:0 1.1em;border:1px solid var(--ink);border-radius:4px;background:#fff;font:700 .875em/1 "Raleway",sans-serif;letter-spacing:.05rem;color:var(--ink);text-decoration:none;transition:border-color .15s,color .15s}
+.pfc .open:hover{border-color:var(--k);color:var(--k)}
+.pfc .ctl{display:flex;align-items:center;gap:.5em;margin-top:.9em}
+.pfc .ctl .pos{flex:1}
+.pfc .sr{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap;border:0}
+.pfc .btn{height:max(44px,2.75rem);min-width:max(44px,2.75rem);padding:0 1em;border:1px solid var(--fr);border-radius:4px;background:#fff;font:700 .875em/1 "Raleway",sans-serif;letter-spacing:.05rem;color:var(--ink);cursor:pointer;transition:border-color .15s,color .15s,opacity .15s}
+.pfc .btn:hover{border-color:var(--k);color:var(--k)}
+.pfc .btn:disabled{opacity:.35;cursor:default;border-color:var(--fr);color:var(--ink)}
+@keyframes pfc-in{from{opacity:0}}
+.pfc.pre .map,.pfc.pre .stage{opacity:0}
+.pfc.go .map{animation:pfc-in .35s var(--e) both}
+.pfc.go .stage{animation:pfc-in .35s var(--e) .1s both}
+@media (max-width:900px){.pfc .wrap{grid-template-columns:1fr}.pfc .map{order:2}}
+@media (max-width:480px){.pfc .map{grid-template-columns:6.6em 1fr;column-gap:3em}.pfc .tp{padding:0 .5em;letter-spacing:.04rem}.pfc .idx button{padding:.45em .4em}.pfc .card{min-height:16.3em;padding:1.1em}.pfc .card h4{font-size:1.3em}}
+/* very narrow phones: counts go to screen readers only so the index keeps room for its notes */
+@media (max-width:380px){.pfc .map{grid-template-columns:5.6em 1fr}.pfc .tp i{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.pfc .idx button{padding:.45em .3em}}
+@media (prefers-reduced-motion:reduce){.pfc *{animation:none!important;transition:none!important}}
+</style>
+<script>
+(function(){
+var T=["Language","ML","Security","Networks","HCI","Finance","Health","Society"];
+// [title, kind, url, one-line lead, topics (counting from 0 in T), short name, full write-up]
+var P=[
+ ["Modeling Dementia Severity from the Conversational Structure of Triadic Outpatient Visits","Paper","https://drive.google.com/file/d/1wYK-MoDmGk-MMD2xxrIUj4DglhOL9UEA/view?usp=sharing/","137 triadic visits from 93 trial participants; models reached a cross-validated R² of 0.295.",[0,1,6],"Dementia Speech",
+  "Investigated the structure and content of 137 recorded triadic visits (patient, caregiver and clinician) from 93 clinical trial participants to predict caregiver-rated dementia severity, with models reaching a cross-validated R² of 0.295. Engineered the semantic feature track, where turn-embedding similarity to DSRS domains raised baseline R² by 0.12 and LLM topic segmentation revealed a shift from cognitive testing to daily care as severity rises."],
+ ["Clean-Label Backdoor Attacks on BERT Spam Filters","Paper","https://drive.google.com/file/d/1X8PUyvsTMUPdowGBFIxaY-fZf3QZW9rZ/view?usp=sharing/","Attack success fell from 90%+ on SST-2 to 20 to 70% across three spam corpora at a 2% poisoning budget.",[0,1,2],"BERT Backdoors",
+  "Tested whether Gan et al.'s (2022) clean-label, triggerless textual backdoor attack transfers from sentiment analysis to spam filters, finding that attack success fell from 90%+ on SST-2 to 20 to 70% across three spam corpora at a 2% poisoning budget. Authored the preprocessing pipeline for three spam corpora with 25k+ emails using SHA-256 deduplication and stratified splits, and aligned the attack scripts with the paper's hyperparameters."],
+ ["Passive Wired-Device Discovery over Wi-Fi","Site","https://forrestleung.github.io/behind-the-wap/index.html#/","A passive, metadata-only 802.11 monitor; a campus capture campaign uncovered 878 wired-side devices.",[3,2],"Behind The WAP",
+  "Developed a passive, metadata-only 802.11 monitor that identifies wired devices hidden behind Wi-Fi access points and maps the network beyond them (gateways, subnets, and DHCP/DNS) without decrypting or transmitting. Spearheaded a cross-building campus capture campaign that uncovered 878 wired-side devices, and reconstructed the network topology in an interactive visualization."],
+ ["PLTR Event Study & Investment Thesis","Site","https://forrestleung.github.io/PLTR-April-2026-Investment-Thesis/index.html#/","Four models, including media sentiment from six outlets, behind a short position with a $103 target.",[5,0],"PLTR Thesis",
+  "Built with Perplexity Computer for the Perplexity Computer Stock Pitch Competition. Applied four models to justify a short position starting April 2026, with a $103 target. Models include an event study on PLTR's +20.6% five-day abnormal return following U.S. strikes on Iran, an options-market volatility analysis, a mainstream-media sentiment tracking engine that scrapes data from six outlets, and a fundamental floor/risk-scenario analysis."],
+ ["Multi-Agent RL Self-Play's Impact on LLM Representational Geometry","Paper","https://drive.google.com/file/d/1Xkchaok7IRA49cd7LFqO0gzMo3dZznUu/view?usp=sharing/","Seven interpretability methods on five Qwen3-4B checkpoints trained via GRPO self-play.",[1,0],"Self-Play Geometry",
+  "Applied seven interpretability methods (probing, CKA, SVD, logit lens, attention analysis, component-level CKA, and in-distribution probing) to five Qwen3-4B checkpoints trained via GRPO self-play under competitive, cooperative, and mixed game pressures. Established a geometry-information dissociation: probes detected no change in decodable state information, while CKA revealed geometric restructuring that correlated with downstream reasoning performance. Attention outputs also diverged more despite unchanged attention entropy, supporting the argument that the pretrained base sets the information ceiling while RL makes existing knowledge more accessible to output layers."],
+ ["SmartRouter: Intelligent Query Routing for Search Engines","Paper","https://drive.google.com/file/d/1tTgmU25c3CQ3LfcyarePQaV1FUfo5dd4/view?usp=sharing/","A Chrome extension with Thompson-sampling routing; 90% user acceptance across 52 surveys and 4 usability studies.",[4,1],"SmartRouter",
+  "Designed a Chrome extension that automatically routes search queries to optimal destinations using lightweight Thompson-sampling semantic classification, with adaptive learning from user overrides that refines routing decisions over time. Ran mixed-methods evaluations with 52 student surveys, 4 usability studies, and NASA-TLX assessments, demonstrating reduced cognitive load and a 90% user acceptance rate for routing decisions."],
+ ["Dartmouth Shuttle Finder","Site","https://forrestleung.github.io/redesign-project/redesigned_shuttle_map.html#/","A static map of routes and pins, turned into a trip planner that answers which bus to take and when it comes.",[4],"Shuttle Finder",
+  "Redesigned Dartmouth's campus shuttle map, turning a static map of routes and pins into a trip planner that answers which bus to take and when it comes."],
+ ["Adaptive Reinforcement Agents for Evolving Cyber Threats (ARES)","Paper","https://drive.google.com/file/d/1ESId2kkWVRXLLZW5QEc9Gx1mFfaF-OXI/view?usp=sharing/","GNN-based code analysis with multi-agent RL for detection, containment and autonomous patching.",[2,1],"ARES",
+  "Proposed a hybrid cybersecurity defense framework combining GNN-based code analysis with multi-agent RL for real-time malware detection, containment, and autonomous patch generation, built around a closed-loop CI/CD simulation environment for detecting zero-day exploits. Analyzed safety failure modes including reward hacking, sim-to-real gaps, and the verifiability of LLM-generated patches."],
+ ["Sentiment Analysis on Instagram and X for the 2024 U.S. Presidential Election","Paper","https://drive.google.com/file/d/1r-_8C0l4n3u591H3ZBqjM0d5wz_kIYyw/view?usp=sharing/","57k+ posts scored with NLTK VADER, with trend graphs, word clouds and geospatial maps.",[0,7],"Election Sentiment",
+  "Evaluated and visualized public discourse around the 2024 U.S. presidential election by aggregating 57k+ posts from Instagram and X and running sentiment scoring and text processing with NLTK VADER. Built interactive visualizations, including sentiment trend graphs, word clouds, and geospatial maps, to communicate insights and stimulate discussion on the increasing polarization within the electorate."]
+];
+var L=P;
+var GO={Site:"Visit Site",Paper:"Read Paper"};
+function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/"/g,"&quot;");}
+function html(x){return '<h4>'+esc(x[0])+'</h4><p class="by">'+x[1]+'</p><p>'+esc(x[6])+'</p><ul class="tags" aria-label="Topics">'+x[4].map(function(t){return '<li>'+T[t]+'</li>';}).join("")+'</ul><a class="open" href="'+x[2]+'" target="_blank" rel="noopener">'+GO[x[1]]+'</a>';}
+// The card keeps the height of the longest write-up so Previous and Next never move.
+function fit(card){var c=card.cloneNode(),m=0;c.style.cssText="position:absolute;visibility:hidden;left:0;right:0;min-height:0";card.parentNode.appendChild(c);L.forEach(function(x){c.innerHTML=html(x);m=Math.max(m,c.offsetHeight);});c.remove();card.style.minHeight=m+"px";}
+function build(root){
+ var red=matchMedia("(prefers-reduced-motion: reduce)").matches,S={ty:"All",tp:-1,hv:-1,cur:0};
+ var h='<div class="bar"><div class="seg" role="group" aria-label="Show">';
+ ["All","Site","Paper"].forEach(function(t,i){h+='<button type="button" data-ty="'+t+'" aria-pressed="'+(i==0)+'"><span>'+(t=="All"?"All":t+"s")+'</span></button>';});
+ h+='</div><p class="st sr" aria-live="polite"></p></div><div class="wrap"><div class="map"><svg class="ln" aria-hidden="true"></svg><ul class="tps" aria-label="Topics. Pick one to flip through only its projects.">';
+ T.forEach(function(t,i){var n=L.filter(function(x){return x[4].indexOf(i)>-1;}).length;h+='<li><button type="button" class="tp" data-t="'+i+'" aria-pressed="false"><span class="nm">'+t+'</span><span class="sr oc"></span><i>'+n+'</i></button></li>';});
+ h+='</ul><ol class="idx" aria-label="Projects">';
+ L.forEach(function(x,i){h+='<li><button type="button" data-i="'+i+'"><span><span class="ti">'+esc(x[5])+'</span><span class="ds">'+esc(x[3])+'</span></span></button></li>';});
+ h+='</ol></div><div><div class="stage" tabindex="0" aria-label="Card. Use the arrow keys to flip."><div class="card"></div></div><p class="sr" aria-live="polite" aria-atomic="true"></p><div class="ctl"><p class="pos"></p><button type="button" class="btn pv">Previous</button><button type="button" class="btn nx">Next</button></div></div></div>';
+ root.innerHTML=h;
+ var map=root.querySelector(".map"),svg=root.querySelector("svg.ln"),card=root.querySelector(".card"),stage=root.querySelector(".stage");
+ var tps=[].slice.call(root.querySelectorAll(".tp")),ix=[].slice.call(root.querySelectorAll(".idx button")),st=root.querySelector(".st"),pos=root.querySelector(".pos"),sr=root.querySelector("p.sr"),said=-1,pv=root.querySelector(".pv"),nx=root.querySelector(".nx");
+ function ok(i){return (S.ty=="All"||L[i][1]==S.ty)&&(S.tp<0||L[i][4].indexOf(S.tp)>-1);}
+ function deck(){return L.map(function(x,i){return i;}).filter(ok);}
+ // One path per topic-pick link, built once; geom() places them, lines() only switches classes so
+ // they fade in and out. At rest only the open card's links show; a hovered/focused/pinned topic adds its own.
+ var P=[];L.forEach(function(x,i){x[4].forEach(function(t){var p=document.createElementNS("http://www.w3.org/2000/svg","path");svg.appendChild(p);P.push({t:t,i:i,p:p});});});
+ function geom(){
+  var m=map.getBoundingClientRect();
+  P.forEach(function(o){var r=ix[o.i].querySelector(".ti").getBoundingClientRect(),q=tps[o.t].getBoundingClientRect(),
+   x1=q.right-m.left,y1=q.top+q.height/2-m.top,x2=ix[o.i].getBoundingClientRect().left-m.left,y2=r.top+Math.min(r.height/2,11)-m.top,dx=(x2-x1)/2;
+   o.p.setAttribute("d","M"+x1+" "+y1+" C"+(x1+dx)+" "+y1+" "+(x2-dx)+" "+y2+" "+x2+" "+y2);});
+ }
+ function lines(){P.forEach(function(o){o.p.setAttribute("class",o.i===S.cur?"on":((S.hv===o.t||S.tp===o.t)&&ok(o.i)?"hv":""));});}
+ function paint(){
+  var x=L[S.cur],d=deck(),k=d.indexOf(S.cur);
+  card.innerHTML=html(x);
+  pos.textContent=(k+1)+" of "+d.length;
+  // Announce a short "N of M: Title", only when the card changes, not the whole card.
+  if(said>-1&&said!==S.cur)sr.textContent=(k+1)+" of "+d.length+": "+x[0];said=S.cur;pv.disabled=k<=0;nx.disabled=k>=d.length-1;
+ }
+ function sync(){
+  var d=deck();
+  ix.forEach(function(b,i){b.setAttribute("aria-current",String(i===S.cur));b.classList.toggle("out",!ok(i));b.classList.toggle("hv",S.hv>-1&&L[i][4].indexOf(S.hv)>-1);});
+  tps.forEach(function(b,i){var on=L[S.cur][4].indexOf(i)>-1;b.setAttribute("aria-pressed",String(i===S.tp));b.classList.toggle("on",on);b.querySelector(".oc").textContent=on?", in current card":"";});
+  st.textContent=d.length+(d.length==1?" project":" projects")+(S.tp>-1?" in "+T[S.tp]:"");
+  lines();
+ }
+ function show(i,dir){
+  if(i===S.cur&&card.innerHTML){sync();paint();return;}
+  S.cur=i;sync();
+  if(red||!card.animate||!card.innerHTML){paint();return;}
+  var o=card.animate([{opacity:1,transform:"none"},{opacity:0,transform:"translateX("+(-12*dir)+"px)"}],{duration:110,easing:"ease-in"});
+  o.onfinish=function(){paint();card.animate([{opacity:0,transform:"translateX("+(12*dir)+"px)"},{opacity:1,transform:"none"}],{duration:200,easing:"cubic-bezier(.2,.8,.3,1)"});};
+ }
+ function step(n){var d=deck(),k=d.indexOf(S.cur)+n;if(k>=0&&k<d.length)show(d[k],n);}
+ function refilter(){var d=deck();if(d.indexOf(S.cur)<0&&d.length)show(d[0],1);else{sync();paint();}}
+ root.addEventListener("click",function(e){
+  var t=e.target.closest(".tp");if(t){var v=+t.dataset.t;S.tp=S.tp===v?-1:v;refilter();return;}
+  var y=e.target.closest("[data-ty]");if(y){S.ty=y.dataset.ty;root.querySelectorAll("[data-ty]").forEach(function(b){b.setAttribute("aria-pressed",String(b===y));});refilter();return;}
+  var b=e.target.closest(".idx button");if(b){var i=+b.dataset.i;if(!ok(i)){S.tp=-1;S.ty="All";root.querySelectorAll("[data-ty]").forEach(function(z,j){z.setAttribute("aria-pressed",String(j==0));});}show(i,i>S.cur?1:-1);}
+ });
+ function hov(e){var t=e.target.closest&&e.target.closest(".tp"),v=t?+t.dataset.t:-1;if(v!==S.hv){S.hv=v;sync();}}
+ map.addEventListener("mouseover",hov);map.addEventListener("focusin",hov);map.addEventListener("mouseleave",function(){S.hv=-1;sync();});
+ map.addEventListener("focusout",function(e){if(!map.contains(e.relatedTarget)&&S.hv>-1){S.hv=-1;sync();}});
+ pv.onclick=function(){step(-1);};nx.onclick=function(){step(1);};
+ stage.addEventListener("keydown",function(e){if(e.key=="ArrowRight"){step(1);e.preventDefault();}if(e.key=="ArrowLeft"){step(-1);e.preventDefault();}});
+ var x0=null;stage.addEventListener("pointerdown",function(e){x0=e.clientX;});stage.addEventListener("pointerup",function(e){if(x0!=null&&Math.abs(e.clientX-x0)>50)step(e.clientX<x0?1:-1);x0=null;});
+ var raf=0;function re(){if(!raf)raf=requestAnimationFrame(function(){raf=0;geom();fit(card);});}
+ if(window.ResizeObserver)new ResizeObserver(re).observe(map);else addEventListener("resize",re);
+ if(document.fonts)document.fonts.ready.then(re);
+ if(window.ResizeObserver)new ResizeObserver(re).observe(stage);
+ geom();fit(card);sync();paint();
+ var r=root.getBoundingClientRect();
+ if(!red&&"IntersectionObserver" in window&&(!r.height||r.top>innerHeight*.85)){root.classList.add("pre");
+  var io=new IntersectionObserver(function(es){if(es[0].isIntersecting){io.disconnect();root.classList.remove("pre");root.classList.add("go");setTimeout(function(){root.classList.remove("go");},900);}},{threshold:.15});io.observe(root);}
+}
+function boot(){document.querySelectorAll(".pfc:not([data-ready])").forEach(function(el){el.setAttribute("data-ready","1");build(el);});}
+boot();if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",boot);
+})();
+</script>

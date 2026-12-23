@@ -1,0 +1,70 @@
+<div class="flrl" aria-label="Reading list"></div>
+<style>
+.flrl{--ink:#474747;--k:#000;--hl:rgba(144,144,144,.25);--fr:#DBDBDB;--fr2:#E3E3E3;--fr3:#F0F0F0;--mute:#767676;--e:cubic-bezier(.22,.8,.18,1);font:300 1em/1.5 "Source Sans Pro",sans-serif;color:var(--ink);text-align:left}
+.flrl *{box-sizing:border-box}
+.flrl .caps{font:600 .75em/1.4 "Raleway",sans-serif;letter-spacing:.18em;text-transform:uppercase;color:var(--mute);margin:0}
+.flrl .split{display:flex;gap:3px;margin:.45em 0 1em}
+.flrl .split button{flex:var(--n) 1 0;display:flex;justify-content:space-between;align-items:center;height:2.6em;padding:0 .9em;border:0;background:var(--fr3);font:700 .75em/1 "Raleway",sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--ink);cursor:pointer;transform-origin:left;transform:scaleX(0);transition:transform .9s var(--e),background .25s,color .25s}
+.flrl.go .split button{transform:none}
+.flrl .split button:first-child{border-radius:4px 0 0 4px}.flrl .split button:last-child{border-radius:0 4px 4px 0}
+.flrl .split button b{font:800 1.5em/1 "Raleway",sans-serif;letter-spacing:0}
+.flrl .split button[aria-pressed="true"]{background:var(--k);color:#fff}
+.flrl .split button:hover{background:var(--hl)}
+.flrl .split button[aria-pressed="true"]:hover{background:#222}
+.flrl .row{display:flex;align-items:center;gap:.8em;margin:0 0 .4em}
+.flrl .row .caps{flex:1}
+.flrl .nav{display:flex;gap:.4em}
+.flrl .nav button{width:2.4em;height:2.4em;border:1px solid var(--fr);border-radius:4px;background:#fff;color:var(--ink);font:700 1em/1 "Raleway",sans-serif;cursor:pointer;transition:border-color .2s,color .2s}
+.flrl .nav button:hover{border-color:var(--k);color:var(--k)}
+.flrl .nav button:disabled{opacity:.35;cursor:default}
+.flrl .rail{display:flex;gap:1em;overflow-x:auto;scroll-snap-type:x mandatory;scroll-behavior:smooth;padding:.3em .2em 1.1em;scrollbar-width:thin}
+.flrl .card{flex:0 0 15.5em;scroll-snap-align:start;position:relative;display:flex;flex-direction:column;gap:.35em;min-height:12.5em;padding:1em 1.1em 1em;border:1px solid var(--fr);border-radius:4px;background:#fff linear-gradient(transparent 2.95em,var(--fr2) 2.95em,var(--fr2) calc(2.95em + 1px),transparent calc(2.95em + 1px));color:inherit;text-decoration:none;opacity:0;transform:translateY(1em);transition:opacity .45s,transform .55s var(--e),border-color .25s,box-shadow .25s}
+.flrl.go .card{opacity:1;transform:none}
+.flrl .card.out{display:none}
+.flrl .card:hover{border-color:var(--ink);box-shadow:0 .5em 1.2em rgba(0,0,0,.07);transform:translateY(-3px)}
+.flrl .card:focus-visible{outline:2px solid var(--k);outline-offset:3px}
+.flrl .top{display:flex;justify-content:space-between;align-items:center;height:1.4em;margin-bottom:.6em}
+.flrl .src{font:700 .75em/1.2 "Raleway",sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--k)}
+.flrl .ty{padding:.1em .5em;background:var(--hl);font:700 .72em/1.5 "Raleway",sans-serif;letter-spacing:.14em;text-transform:uppercase}
+.flrl .no{position:absolute;right:.9em;bottom:.4em;font:800 2.6em/1 "Raleway",sans-serif;color:var(--fr3);letter-spacing:-.02em;pointer-events:none}
+.flrl h4{margin:0;font:400 1.05em/1.3 "Source Sans Pro",sans-serif;color:var(--k);position:relative}
+.flrl .dek{margin:0;font-size:.92em;line-height:1.45;position:relative}
+.flrl .go-l{margin-top:auto;font:600 .75em/1.3 "Raleway",sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--mute);position:relative;transition:color .2s}
+.flrl .card:hover .go-l{color:var(--k)}
+@media (max-width:640px){.flrl .card{flex-basis:78%}}
+@media (prefers-reduced-motion:reduce){.flrl .split button,.flrl .card{transition:none}.flrl .rail{scroll-behavior:auto}}
+</style>
+<script>
+(function(){
+var L=[
+ ["UMich","Site","Censored Planet Dashboard","Tracking restriction censorship via port usage.","https://dashboard.censoredplanet.org/"],
+ ["NeurIPS","Site","ML.ENERGY Leaderboard","Energy use of generative AI models on real GPUs.","https://ml.energy/leaderboard/"],
+ ["High Country News","Site","Land-Grab Universities","Visualize Morrill Act land-grant universities.","https://www.landgrabu.org/universities/"],
+ ["AI Futures Project","Site","AI Futures Simulation","AI to surpass the impact of the Industrial Revolution.","https://ai-2027.com/"],
+ ["Science Advances","Paper","Relationship between Cooperation & Cancer","Mammals that cooperate see lower cancer rates.","https://www.science.org/doi/10.1126/sciadv.adw0685"],
+ ["Anthropic","Paper","250 Samples to Backdoor LLMs","Poisoning any model requires near-constant samples.","https://www.anthropic.com/research/small-samples-poison"],
+ ["Carnegie Mellon","Paper","DensePose From WiFi","Full-body pose estimation from WiFi signals alone.","https://arxiv.org/abs/2301.00250"]
+];
+function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/"/g,"&quot;");}
+function build(root){
+ var ns={Site:0,Paper:0};L.forEach(function(x){ns[x[1]]++;});
+ var h='<p class="caps">'+L.length+' Picks · Tap A Bar To Filter</p><div class="split" role="group" aria-label="Filter by type">';
+ ["Site","Paper"].forEach(function(t,i){h+='<button data-t="'+t+'" aria-pressed="false" style="--n:'+ns[t]+';transition-delay:'+(i*120)+'ms"><span>'+t+'s</span><b>'+ns[t]+'</b></button>';});
+ h+='</div><div class="row"><p class="caps" aria-live="polite">Showing All</p><div class="nav"><button class="pv" aria-label="Scroll left">←</button><button class="nx" aria-label="Scroll right">→</button></div></div><div class="rail">';
+ L.forEach(function(x,i){h+='<a class="card" data-t="'+x[1]+'" href="'+x[4]+'" target="_blank" rel="noopener" style="transition-delay:'+(i*70)+'ms"><span class="top"><span class="src">'+esc(x[0])+'</span><span class="ty">'+x[1]+'</span></span><span class="no" aria-hidden="true">'+("0"+(i+1)).slice(-2)+'</span><h4>'+esc(x[2])+'</h4><p class="dek">'+esc(x[3])+'</p><span class="go-l">Open ↗</span></a>';});
+ h+='</div>';root.innerHTML=h;
+ var rail=root.querySelector(".rail"),bs=root.querySelectorAll(".split button"),st=root.querySelector(".row .caps"),pv=root.querySelector(".pv"),nx=root.querySelector(".nx");
+ function sync(){pv.disabled=rail.scrollLeft<4;nx.disabled=rail.scrollLeft+rail.clientWidth>rail.scrollWidth-4;}
+ rail.addEventListener("scroll",sync,{passive:true});window.addEventListener("resize",sync);
+ pv.onclick=function(){rail.scrollBy({left:-rail.clientWidth*.7,behavior:"smooth"});};nx.onclick=function(){rail.scrollBy({left:rail.clientWidth*.7,behavior:"smooth"});};
+ root.querySelector(".split").addEventListener("click",function(e){var b=e.target.closest("button");if(!b)return;var on=b.getAttribute("aria-pressed")!=="true";
+  bs.forEach(function(x){x.setAttribute("aria-pressed",String(x===b&&on));});var t=on?b.dataset.t:null;
+  rail.querySelectorAll(".card").forEach(function(c,i){var show=!t||c.dataset.t===t;c.classList.toggle("out",!show);if(show){c.style.transitionDelay="0ms";c.style.opacity="0";c.style.transform="translateY(.8em)";requestAnimationFrame(function(){requestAnimationFrame(function(){c.style.opacity="";c.style.transform="";});});}});
+  st.textContent=t?"Showing "+ns[t]+" "+t+"s":"Showing All";rail.scrollLeft=0;sync();});
+ if("IntersectionObserver" in window){var io=new IntersectionObserver(function(es){if(es[0].isIntersecting){root.classList.add("go");io.disconnect();}},{threshold:.2});io.observe(root);}else root.classList.add("go");
+ sync();
+}
+function boot(){document.querySelectorAll(".flrl:not([data-ready])").forEach(function(el){el.setAttribute("data-ready","1");build(el);});}
+boot();if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",boot);
+})();
+</script>
