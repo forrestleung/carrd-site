@@ -1,0 +1,19 @@
+<!-- local preview only, not part of the Carrd embed -->
+<div id="sky-pick" style="position:fixed;left:10px;bottom:10px;z-index:99;font:12px/1 sans-serif;display:flex;flex-wrap:wrap;gap:4px;align-items:center;color:#474747;max-width:calc(100vw - 20px)"></div>
+<script>
+(() => {
+  const box = document.getElementById("sky-pick"), root = document.querySelector(".sky"), note = document.createElement("span");
+  const kinds = {
+    morning: { low: .05, high: .05, day: true, hour: 8.5 }, geese: { low: .2, high: .1, day: true, hour: 12.5 }, wispy: { low: .1, high: .9, day: true, hour: 14 }, fair: { low: .45, high: .3, day: true, hour: 11 },
+    overcast: { low: 1, high: .5, day: true }, rain: { low: 1, high: 1, rain: .7, day: true }, snow: { low: .9, high: 1, snow: .7, day: true }, "crescent moon": { low: .05, high: .1, day: false, hour: 18.3, age: .13 }, "full moon": { low: .15, high: .2, day: false, hour: 22, age: .5 },
+  };
+  const show = () => { const w = sky.weather(); note.textContent = `sky ${root.dataset.seed || "..."}: ${w.rain ? "rain" : w.snow ? "snow" : Math.round(w.low * 100) + "% low, " + Math.round(w.high * 100) + "% high cloud"}, ${w.day ? "day" : "night"}`; };
+  const add = (text, fn) => { const b = document.createElement("button"); b.type = "button"; b.textContent = text; b.style.cssText = "all:unset;cursor:pointer;padding:7px 9px;border-radius:4px;background:#fff;border:1px solid #ccc"; b.onclick = () => { fn(); show(); }; box.append(b); };
+  add("live", () => location.search = "");
+  for (const k in kinds) add(k, () => { sky.weather({ rain: 0, snow: 0, ...kinds[k] }); sky(root.dataset.seed); });
+  add("new sky", () => sky());
+  add("skip ahead", () => sky(root.dataset.seed, sky.seen() + innerWidth / 1.5));
+  note.style.cssText = "padding:7px;background:#fff"; box.append(note); show();
+  const t = setInterval(() => { show(); if (root.dataset.seed) clearInterval(t); }, 300);
+})();
+</script>

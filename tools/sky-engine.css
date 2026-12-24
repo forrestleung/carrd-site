@@ -1,0 +1,12 @@
+.sky { --h: clamp(150px, 26vh, 280px); font-size: var(--h); position: absolute; inset: 0 0 auto; height: calc(var(--h) * 1.25); z-index: 0; overflow: hidden; pointer-events: none; opacity: .4; transition: opacity 1.5s ease-in-out; }
+.sky > * { position: absolute; top: 0; left: 0; }
+.sky > .snow { position: fixed; }
+.sky svg { position: absolute; fill: #646464; overflow: visible; }
+.sky .orb { z-index: 1; margin-left: calc(var(--h) * -.13); opacity: 0; transition: opacity 3s; }
+@keyframes sky-twinkle { 50% { opacity: .15; } }
+@keyframes sky-fall { to { transform: translateY(calc(var(--h) * 3)); } }
+@media (max-width: 736px) { .sky { --h: 120px; } }
+@media (prefers-reduced-motion: reduce) { .sky svg { animation: none !important; } }
+body.is-loading .sky { opacity: 0; }
+body:not(:has(section.active:not(.inactive))) .sky { opacity: 0; transition: opacity .25s; }
+body:has(#redesign-section.active, #behind-the-wap-section.active, #pltr-thesis-section.active) .sky { display: none; }

@@ -14,10 +14,15 @@ local copy behaves like forrestleung.com:
    those API URLs to the proxy. The files on disk are never changed, so
    `tools/variant.py diff/export` and the Carrd paste blocks stay clean.
 
+3. The procedural sky, added to the root page as it is served: the two sky embeds
+   and the footers without painted suns and birds. site/ itself stays a clean copy
+   of the live site. Set SKY = False to see the page without it.
+
 Also sends no-store headers so edits show up on a plain reload.
 """
 import http.server
 import os
+import re
 import socketserver
 import sys
 import urllib.request
@@ -35,6 +40,42 @@ SHIM = (
     "if(typeof i==='string'){for(var k in P){if(i.indexOf(P[k])===0){i='/__proxy/'+k+i.slice(P[k].length);break;}}}"
     "return f.call(this,i,o);};})();</script>"
 ) % ("{" + ",".join('"%s":"%s"' % kv for kv in PROXIES.items()) + "}")
+
+
+SKY = True
+SKY_EMBEDS = ("7-sky-procedural.html", "8-sky-geese-balloons-banner.html", "9-site-fixes.html")
+ABOUT = "Forrest Leung is a computer science graduate student at Dartmouth, interested in how data and AI shape society."
+# Fixes that are made in the Carrd editor on the live site: (what live has now, what it becomes). Once live has one, it no longer matches here.
+FIXES = [
+    # the project pages load when opened, not on every visit, and have a name for screen readers
+    ('<iframe src="https://forrestleung.github.io/redesign-project/', '<iframe loading="lazy" title="Dartmouth shuttle map redesign" src="https://forrestleung.github.io/redesign-project/'),
+    ('<iframe src="https://forrestleung.github.io/behind-the-wap/', '<iframe loading="lazy" title="Behind the WAP" src="https://forrestleung.github.io/behind-the-wap/'),
+    ('<iframe src="https://forrestleung.github.io/PLTR-', '<iframe loading="lazy" title="PLTR investment thesis, April 2026" src="https://forrestleung.github.io/PLTR-'),
+    ("pointer-events: none; opacity: .55; transition: opacity 1.5s ease-in-out; background", "pointer-events: none; opacity: .4; transition: opacity 1.5s ease-in-out; background"),   # fainter footer, same as the sky
+    ("flex-shrink: 0; width: 100%; height: var(--h);", "flex-shrink: 0; align-self: flex-start; width: calc(100% + var(--h) * 6); height: var(--h);"),   # the mountains slide as one picture instead of being repainted every frame
+    ("to { background-position: calc(var(--h) * -6) 100%; }", "to { transform: translateX(calc(var(--h) * -6)); }"),
+    ("#fieldnotes-section", "#field-notes-section"),                      # the footer code's typo
+    ('<img src="assets/images/image02.jpg?v=90b039c9" alt=""', '<img src="assets/images/image02.jpg?v=90b039c9" alt="Portrait of Forrest Leung"'),
+    ('content="Personal Site!"', 'content="%s"' % ABOUT),
+    ("Here&#39;s an periodically", "Here&#39;s a periodically"),
+    (".exb .t h4{", ".exb .t h3{"), (".exb .t.top h4{", ".exb .t.top h3{"), (".exb .t.old h4{", ".exb .t.old h3{"),
+    ("\\x3ch4>'", "\\x3ch3>'"), ("\\x3c/h4>", "\\x3c/h3>"),
+]
+FOOTERS = {3: "home", 4: "about", 5: "experience", 6: "field-notes"}
+
+
+def with_sky(page, extra=""):
+    """The page (text) with the sky and fixes embeds before </body>, the retouched footers, and FIXES."""
+    parts = []
+    for name in SKY_EMBEDS:
+        with open(os.path.join(ROOT, "carrd-embeds", name), encoding="utf-8") as fh:
+            parts.append(fh.read())
+    for old, new in FIXES:
+        page = page.replace(old, new)
+    for n, name in FOOTERS.items():
+        page = re.sub(r"assets/images/image0%d\.png(\?v=\w+)?" % n, "/footers/%s.png" % name, page)
+    i = page.rindex("</body>")
+    return page[:i] + "".join(parts) + extra + page[i:]
 
 
 class Handler(http.server.SimpleHTTPRequestHandler):
@@ -99,6 +140,11 @@ class Handler(http.server.SimpleHTTPRequestHandler):
     def send_html(self, path):
         with open(path, "rb") as fh:
             body = fh.read()
+        if SKY and path == os.path.join(ROOT, "site", "index.html") and b'class="sky"' not in body:
+            try:
+                body = with_sky(body.decode("utf-8")).encode("utf-8")
+            except (OSError, ValueError) as e:     # e.g. the sky isn't built: serve the plain page
+                print("sky not added:", e)
         low = body[:4000].lower()
         i = low.find(b"<head")
         if i != -1:

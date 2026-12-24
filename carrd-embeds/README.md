@@ -13,6 +13,8 @@ These are the A/B test winners, ready to paste. Portfolio, the About board and F
 | `5-field-notes-reading-list.html` | Field Notes | Field Notes, in place of the code inside the existing reading list embed (`embed01`) | **Final** (looks the same; fixes two pages showing at once) |
 | `4-field-notes-cards-topic-lines.html` | Field Notes | Not used: Field Notes keeps the live reading list. Its Portfolio version is in `old/`. | Set aside |
 
+The sky (`7-…`, `8-…`) is described in `sky-sprites/README.md`. `9-site-fixes.html` and `site-fixes/` hold the audit fixes; see `site-fixes/README.md`.
+
 Earlier winners that have since been replaced are kept in `old/`.
 
 ### Notes for these two

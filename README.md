@@ -30,6 +30,12 @@ page's behalf (`/__proxy/spotify`) and injects a small fetch shim into the HTML
 it serves. Files on disk are untouched, so diffs and Carrd exports stay clean.
 It also disables caching so a plain reload shows your edits.
 
+It also adds the procedural sky (`carrd-embeds/7-…` and `8-…`, plus the images in
+`footers/`) to the root page as it serves it, so `site/` stays a clean copy of live.
+Set `SKY = False` in `serve.py` to see the page without it. After the sky is
+published in Carrd and `snapshot.py` is run, it is left alone automatically.
+Rebuild the sky with `python3 tools/sky-build.py`.
+
 ## Make a variant
 
 ```

@@ -1,0 +1,178 @@
+<button type="button" class="calm" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path class="stop" d="M8 6v12M16 6v12"/><path class="go" d="M8 5.5v13L18.5 12z"/></svg></button>
+<style>
+/* Pause button for the drifting sky, footer and background; its middle and margin match the music line on the right (.np) */
+.calm { position: absolute; z-index: 4; top: calc(1.94rem - 7.5px); left: 1.5rem; width: 13px; height: 15px; padding: 0; box-sizing: border-box; border: 0; border-radius: 4px; background: none; cursor: pointer; transition: opacity 1.5s ease-in-out; }
+.calm[hidden], .calm .go, .still .calm .stop { display: none; }
+.still .calm .go { display: inline; }
+/* The button is only as big as the drawn icon, so the space around it can't be clicked; the picture's empty edges hang outside and ignore the mouse */
+.calm svg { position: absolute; top: -4.5px; left: -7px; width: 24px; height: 24px; pointer-events: none; fill: none; stroke: #474747; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+@media (max-width: 736px) { .calm { top: calc(1.44rem - 7.5px); left: .75rem; } }
+.calm:focus-visible { outline: 2px solid #474747; outline-offset: 5px; }
+body.is-loading .calm { opacity: 0; }
+body:not(:has(section.active:not(.inactive))) .calm { opacity: 0; transition: opacity .25s; }
+/* Mountains, sky, plane, pause button and music line fade in as one: .wait hides them until the weather, song and footer picture are all here (see the script) */
+.wait :is(.sky, .tow, .calm, .np), .wait .site-wrapper::after { opacity: 0 !important; }
+.wait .orb { transition: none; }
+/* The music line sits outside the page's own fade, so that it leaves and returns with the sky and mountains */
+/* In front of the clouds and the plane, on the same soft white patch as the home link; the margin keeps its words where they were */
+.np { z-index: 4; padding: 3px 6px; margin: -3px -6px 0 0; border-radius: 8px; background: #fff; box-shadow: 0 0 4px 2px #fff; }
+/* A long song title is cut short, so that the time after it always shows */
+#song { display: flex; align-items: center; box-sizing: border-box; white-space: pre; }
+#song a { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+#song .dot { flex: none; }
+.own .site-main .np { display: none; }
+body:not(:has(#home-section.active:not(.inactive))) .np { opacity: 0; visibility: hidden; transition: opacity .25s, visibility 0s .25s !important; }
+@media (prefers-reduced-motion: no-preference) { .np { transition: opacity 1.5s ease-in-out !important; } }
+body:has(#redesign-section.active, #behind-the-wap-section.active, #pltr-thesis-section.active) .calm { display: none; }
+.still .site-wrapper::after, .still .np .dot { animation-play-state: paused !important; }
+.still body::before { background-image: none !important; }
+@media (prefers-reduced-motion: reduce) { .calm { display: none; } body::before { background-image: none !important; } }
+
+/* Polaroids in the travel galleries still lift under the mouse, but keep the plain arrow, since clicking them does nothing */
+.tgt-lb .tgt-pol { cursor: default; }
+.tgt-lb .tgt-x:focus-visible { outline: 2px solid #474747; outline-offset: 2px; border-radius: 4px; }
+
+/* Clouds vanish behind title cards and buttons: a solid title fill with a soft white edge, and a soft white patch just around each icon and word.
+   Hovering or tabbing to a menu button fills its whole box. */
+.site-main h1 mark, .site-main h2 mark { background: #E3E3E3 !important; box-shadow: 0 0 6px 6px #fff; }
+.site-main .buttons-component > li > a, #icons02 > li > a { position: relative; isolation: isolate; }
+.site-main .buttons-component > li > a::before, #icons02 > li > a::before { content: ""; position: absolute; z-index: -1; inset: 9px calc(1.375rem - 6px); border-radius: 8px; background: #fff; filter: blur(3px); }
+#icons02 > li > a::before { inset: 4px; }
+.site-main .buttons-component > li > a:is(:hover, :focus-visible) { background-color: #fff !important; }
+/* On a touch screen the outline shows only while pressing, it does not stay behind after a tap */
+@media (hover: none) { .site-main .buttons-component > li > a:hover:not(:active, :focus-visible) { border-color: transparent !important; transform: none; } }
+
+/* When a page is shorter than the window, the mountains sit on the bottom edge and the content is centered in the space above them */
+.site-main { margin-block: auto; }
+/* On a computer, Home sits close to the middle of the whole window, and the mountains tuck in under it (nearer -1 is lower, nearer 0 is higher) */
+@media (min-width: 1100px) and (min-height: 700px) { .site-wrapper:has(#home-section.active)::after { margin-top: calc(var(--h) * -.75); } }
+
+/* Sun and moon: under the music line on Home, a little higher on pages that have a home link there instead */
+body:has(#home-section.active) .orb { margin-top: 6px; }
+@media (min-width: 737px) { body:not(:has(#home-section.active)) .orb { margin-top: -.8rem; } }
+
+/* About Me: no striped line between the introduction and the stamps */
+#divider21 { display: none; }
+
+/* Nothing smaller than 12px */
+.tgtravel .tgt-stamp .cap, .ptB .br, .ptB .go { font-size: max(12px, .75em) !important; }
+.rl .rl__type, .rl .rl__top { font-size: max(12px, .75rem) !important; }
+
+/* Reading list: left-aligned like the rest of the site */
+.rl .rl__headline, .rl .rl__dek { text-align: left; }
+
+/* Social icons: same look and spacing, 44px to tap */
+#icons02 { gap: 0; margin: 1rem 0 0 !important; }
+#icons02 > li > a { width: 44px; height: 44px; padding: 8px; box-sizing: border-box; }
+
+@media (max-width: 736px) {
+  /* Home: smaller portrait, and the menu above the introduction */
+  #container01 > .wrapper > .inner > div:first-child { padding-bottom: 0; }
+  #image02 > .frame { width: 190px; }
+  #container01 > .wrapper > .inner > div:last-child { display: flex; flex-direction: column; padding-top: 1.25rem; }
+  #container01 #buttons01 { order: 1; flex-flow: row wrap; justify-content: space-between; gap: 0; margin: .25rem -9px 1rem !important; }
+  #container01 #buttons01 > li { width: auto; }
+  #container01 #buttons01 > li > a { width: auto; height: 44px; line-height: 44px; padding: 0 8px; letter-spacing: 0; }
+  #container01 #buttons01 > li > a > svg { margin: 0 5px 0 0; }
+  #container01 #buttons01 > li > a::before { inset: 9px 5px; }
+  #container01 #text08 { order: 2; }
+  /* Field Notes: no list of posts while there is only one, it just repeats the title */
+  .fnI .nv:not(:has(li + li)) { display: none; }
+  /* Other pages: heading and home link on one line */
+  :is(#container08, #container09, #container04) > .wrapper > .inner { flex-flow: row nowrap !important; align-items: center !important; justify-content: space-between; }
+  :is(#container08, #container09, #container04) > .wrapper > .inner > div { width: auto !important; min-height: 0; margin: 0 !important; padding: 0 !important; }
+  :is(#buttons05, #buttons04, #buttons02) > li, :is(#buttons05, #buttons04, #buttons02) > li > a { width: auto !important; min-width: max-content; }
+  :is(#buttons05, #buttons04, #buttons02) { margin: 0 !important; }
+  :is(#buttons05, #buttons04, #buttons02) > li > a { height: 44px !important; padding: 0 8px !important; margin-right: -9px; }
+  :is(#buttons05, #buttons04, #buttons02) > li > a::before { inset: 9px 5px !important; }
+}
+</style>
+<script>
+(function () {
+  const root = document.documentElement, b = document.querySelector(".calm"), calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  let off = false;
+  try { off = localStorage.getItem("calm") == "1"; } catch (e) {}
+  const show = () => {
+    root.classList.toggle("still", off);
+    b.setAttribute("aria-label", off ? "Play motion" : "Pause motion");
+    if (window.sky) if (sky.pause) sky.pause(off);
+  };
+  b.onclick = () => { off = !off; show(); try { localStorage.setItem("calm", off ? "1" : "0"); } catch (e) {} };
+  b.hidden = calm;
+  if (!calm) { show(); addEventListener("load", show); }
+
+  const first = document.querySelector("#np"), body = document.body, from = performance.now(), hill = new Image();
+  let song = !first, hills = false;
+  root.classList.add("wait");
+  
+  if (first) {
+    const np = first.cloneNode(false), rtf = new Intl.RelativeTimeFormat("en", { numeric: "auto" });
+    np.id = "song"; np.removeAttribute("title");
+    np.className = "np";
+    document.querySelector(".site-wrapper").after(np);
+    root.classList.add("own");
+    const put = d => {
+      const a = document.createElement("a"), m = Math.floor((Date.now() - new Date(d.playedAt)) / 6e4);
+      a.href = d.url; a.target = "_blank"; a.rel = "noopener"; a.textContent = d.title;
+      np.replaceChildren(d.playing ? "Currently listening to " : "Last listened to ", a);
+      if (d.playing) { const dot = document.createElement("span"); dot.className = "dot"; np.prepend(dot); }
+      else if (m >= 0) np.append(" " + (m < 60 ? "less than an hour ago" : m < 1440 ? rtf.format(-Math.floor(m / 60), "hour") : rtf.format(-Math.floor(m / 1440), "day")));
+      np.classList.add("on");
+      song = true;
+    };
+    try { const old = JSON.parse(localStorage.getItem("song")); if (old) put(old); } catch (e) {}
+    Promise.resolve(window.npData).then(d => {
+      if (!d) return;
+      put(d);
+      localStorage.setItem("song", JSON.stringify({ title: d.title, artist: d.artist, url: d.url, playing: false, playedAt: d.playing ? new Date().toISOString() : d.playedAt }));
+    }).catch(() => {}).then(() => { song = true; });
+  }
+  hill.onload = hill.onerror = () => { hills = true; };
+  hill.src = (getComputedStyle(document.querySelector(".site-wrapper"), "::after").backgroundImage.match(/url\("?(.*?)"?\)/) || [])[1] || "data:,";
+  const look = setInterval(() => {
+    if (body.matches(".is-loading")) return;
+    const sky = document.querySelector(".sky"), home = document.querySelector("#home-section.active");
+    const ready = hills ? (!sky || sky.dataset.seed) ? (song || !home) : false : false;
+    if (!ready) if (performance.now() - from < 1500) return;
+    clearInterval(look);
+    root.classList.remove("wait");
+  }, 30);
+
+  
+  document.querySelectorAll(".site-main section:not(#home-section) unloaded-script").forEach(e => {
+    const s = document.createElement("script");
+    s.dataset.loaded = "";
+    if (e.getAttribute("src")) s.src = e.getAttribute("src");
+    s.textContent = e.textContent;
+    e.replaceWith(s);
+  });
+
+  
+  const born = new MutationObserver(() => {
+    const box = document.querySelector(".tgt-lb");
+    if (!box) return;
+    born.disconnect();
+    let back, held = [], was = false;
+    const swap = () => {
+      const open = box.classList.contains("open");
+      if (open === was) return;
+      was = open;
+      box.inert = !open;
+      if (open) {
+        back = document.activeElement;
+        box.setAttribute("aria-label", box.querySelector(".tgt-pl").textContent + " photos");
+        box.querySelector(".tgt-x").focus();
+        held = [...body.children].filter(e => e !== box ? !e.inert : false);
+      }
+      held.forEach(e => { e.inert = open; });
+      if (!open) if (back) back.focus({ preventScroll: true });
+    };
+    new MutationObserver(swap).observe(box, { attributeFilter: ["class"] });
+    swap();
+  });
+  born.observe(body, { childList: true });
+
+  document.querySelectorAll("h1 span, h2 span").forEach(e => { if (e.textContent == "-") e.setAttribute("aria-hidden", "true"); });
+  document.querySelectorAll(".buttons-component svg").forEach(e => { e.setAttribute("aria-hidden", "true"); e.removeAttribute("aria-labelledby"); });
+})();
+</script>
