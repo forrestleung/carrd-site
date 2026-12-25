@@ -15,7 +15,7 @@ local copy behaves like forrestleung.com:
    `tools/variant.py diff/export` and the Carrd paste blocks stay clean.
 
 3. The procedural sky, added to the root page as it is served: the two sky embeds
-   and the footers without painted suns and birds. site/ itself stays a clean copy
+   and the footers drawn without suns, clouds and birds. site/ itself stays a clean copy
    of the live site. Set SKY = False to see the page without it.
 
 Also sends no-store headers so edits show up on a plain reload.
@@ -73,7 +73,7 @@ def with_sky(page, extra=""):
     for old, new in FIXES:
         page = page.replace(old, new)
     for n, name in FOOTERS.items():
-        page = re.sub(r"assets/images/image0%d\.png(\?v=\w+)?" % n, "/footers/%s.png" % name, page)
+        page = re.sub(r"assets/images/image0%d\.png(\?v=\w+)?" % n, "/footers/%s.webp" % name, page)
     i = page.rindex("</body>")
     return page[:i] + "".join(parts) + extra + page[i:]
 
